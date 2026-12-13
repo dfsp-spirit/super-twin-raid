@@ -185,6 +185,9 @@ func _items_for(page: String) -> Array:
 			else:
 				items.append({"type": "action", "id": "new_game", "label": "New Game"})
 			items.append({"type": "submenu", "id": "settings", "label": "Settings"})
+			if _in_game:
+				items.append({"type": "action", "id": "quit_to_menu", "label": "Quit to Main Menu"})
+			items.append({"type": "action", "id": "exit_desktop", "label": "Exit to Desktop"})
 			return items
 		"settings":
 			return [

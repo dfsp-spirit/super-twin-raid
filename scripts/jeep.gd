@@ -54,6 +54,9 @@ func _physics_process(delta: float) -> void:
 	if pad_device >= 0:
 		aim -= float(Input.is_joy_button_pressed(pad_device, JOY_BUTTON_LEFT_SHOULDER))
 		aim += float(Input.is_joy_button_pressed(pad_device, JOY_BUTTON_RIGHT_SHOULDER))
+		var right_stick := Input.get_joy_axis(pad_device, JOY_AXIS_RIGHT_Y)
+		if absf(right_stick) > PadInput.DEADZONE:
+			aim += right_stick
 		aim = clampf(aim, -1.0, 1.0)
 	if aim != 0.0:
 		_turret.rotation = clampf(

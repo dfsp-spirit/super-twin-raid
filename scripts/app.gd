@@ -2,6 +2,10 @@ extends Node
 
 enum State { BOOT_MENU, PLAYING, PAUSED }
 
+const GAME_SCENE := preload("res://scenes/main.tscn")
+
+signal exit_requested
+
 @onready var _game: Node = $Game
 @onready var _menu = $Menu
 
@@ -41,8 +45,25 @@ func _resume() -> void:
 
 
 func _on_menu_action(action_id: String) -> void:
-	if action_id == "resume" or action_id == "new_game":
-		_resume()
+	match action_id:
+		"resume", "new_game":
+			_resume()
+		"quit_to_menu":
+			_end_run()
+		"exit_desktop":
+			exit_requested.emit()
+			get_tree().quit()
+
+
+## Discard the current run and go back to the boot menu with a fresh world.
+func _end_run() -> void:
+	remove_child(_game)
+	_game.queue_free()
+	_game = GAME_SCENE.instantiate()
+	_game.name = "Game"
+	add_child(_game)
+	move_child(_game, 0)
+	_open_menu(false)
 
 
 func _on_menu_closed() -> void:
