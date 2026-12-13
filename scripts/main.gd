@@ -10,6 +10,9 @@ const SCROLL_SPEED := 120.0
 
 ## Whether the first connected pad goes to the jeep (true) or the heli (false).
 var _jeep_gets_first_pad := true
+## Forced keyboard-only flags; cleared by the matching pad assignment key.
+var _jeep_keyboard_only := false
+var _heli_keyboard_only := false
 
 
 func _ready() -> void:
@@ -25,9 +28,17 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("assign_pad_heli"):
 		_jeep_gets_first_pad = false
+		_heli_keyboard_only = false
 		_assign_pads()
 	elif Input.is_action_just_pressed("assign_pad_jeep"):
 		_jeep_gets_first_pad = true
+		_jeep_keyboard_only = false
+		_assign_pads()
+	elif Input.is_action_just_pressed("assign_keyboard_jeep"):
+		_jeep_keyboard_only = true
+		_assign_pads()
+	elif Input.is_action_just_pressed("assign_keyboard_heli"):
+		_heli_keyboard_only = true
 		_assign_pads()
 
 	_debug_label.text = "FPS %d  scroll %.0f  pads %s  jeep %d  heli %d" % [
@@ -45,8 +56,8 @@ func _assign_pads() -> void:
 	var first := pads[0] if pads.size() > 0 else -1
 	var second := pads[1] if pads.size() > 1 else -1
 	if _jeep_gets_first_pad:
-		_jeep.pad_device = first
-		_heli.pad_device = second
+		_jeep.pad_device = -1 if _jeep_keyboard_only else first
+		_heli.pad_device = -1 if _heli_keyboard_only else second
 	else:
-		_jeep.pad_device = second
-		_heli.pad_device = first
+		_jeep.pad_device = -1 if _jeep_keyboard_only else second
+		_heli.pad_device = -1 if _heli_keyboard_only else first
