@@ -4,7 +4,17 @@ const SCROLL_SPEED := 120.0
 
 @onready var _camera: Camera2D = $Camera2D
 @onready var _playfield: Node2D = $Playfield
+@onready var _jeep = $Playfield/Jeep
+@onready var _heli = $Playfield/Heli
 @onready var _debug_label: Label = $HUD/Debug
+
+## Whether the first connected pad goes to the jeep (true) or the heli (false).
+var _jeep_gets_first_pad := true
+
+
+func _ready() -> void:
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	_assign_pads()
 
 
 func _physics_process(delta: float) -> void:
@@ -13,6 +23,30 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	_debug_label.text = "FPS %d   scroll %.0f px/s" % [
-		Engine.get_frames_per_second(), SCROLL_SPEED
+	if Input.is_action_just_pressed("assign_pad_heli"):
+		_jeep_gets_first_pad = false
+		_assign_pads()
+	elif Input.is_action_just_pressed("assign_pad_jeep"):
+		_jeep_gets_first_pad = true
+		_assign_pads()
+
+	_debug_label.text = "FPS %d  scroll %.0f  pads %s  jeep %d  heli %d" % [
+		Engine.get_frames_per_second(), SCROLL_SPEED,
+		Input.get_connected_joypads(), _jeep.pad_device, _heli.pad_device
 	]
+
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	_assign_pads()
+
+
+func _assign_pads() -> void:
+	var pads := Input.get_connected_joypads()
+	var first := pads[0] if pads.size() > 0 else -1
+	var second := pads[1] if pads.size() > 1 else -1
+	if _jeep_gets_first_pad:
+		_jeep.pad_device = first
+		_heli.pad_device = second
+	else:
+		_jeep.pad_device = second
+		_heli.pad_device = first

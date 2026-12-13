@@ -23,3 +23,12 @@ Prototype controls (both players share one keyboard):
 * Helicopter: arrow keys fly, right `Ctrl` fire, right `Shift` toggle auto-fire
 
 The `<` key is the one between left `Shift` and `Y` on ISO (e.g. German) keyboards.
+
+With gamepads (Xbox layout), pad 1 drives the jeep and pad 2 the heli, so connect the jeep's controller first:
+
+* Jeep pad: left stick/D-pad move, `A` jump, `LB`/`RB` cannon up/down, right trigger or `X` fire, `Y` auto-fire
+* Heli pad: left stick/D-pad fly, right trigger or `X` fire, `Y` auto-fire
+
+While playing, `F1` assigns the first connected pad to the heli (and the second, if present, to the jeep); `F2` assigns the first pad to the jeep. With a single pad, the other vehicle stays on keyboard.
+
+On Linux, Xbox One controllers work out of the box through the kernel `xpad` driver — check with `lsusb` or `evtest` if one is not detected.

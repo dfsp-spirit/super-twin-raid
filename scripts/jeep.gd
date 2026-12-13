@@ -1,4 +1,7 @@
+class_name Jeep
 extends CharacterBody2D
+
+const PadInput := preload("res://scripts/pad_input.gd")
 
 const SPEED := 260.0
 const ACCELERATION := 2000.0
@@ -13,16 +16,24 @@ const MAX_X := 290.0
 
 @export var bullet_scene: PackedScene
 
+## Gamepad device id, or -1 for keyboard only.
+var pad_device := -1
+
 @onready var _turret: Node2D = $TurretPivot
 @onready var _muzzle: Marker2D = $TurretPivot/MuzzleMarker
 @onready var _projectiles: Node2D = get_parent().get_node("Projectiles")
 
 var _fire_timer := 0.0
 var _autofire := false
+var _jump_was_down := false
+var _autofire_was_down := false
 
 
 func _physics_process(delta: float) -> void:
-	var direction := Input.get_axis("jeep_left", "jeep_right")
+	var direction := PadInput.axis(
+		pad_device, "jeep_left", "jeep_right",
+		JOY_AXIS_LEFT_X, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT
+	)
 	if direction != 0.0:
 		velocity.x = move_toward(velocity.x, direction * SPEED, ACCELERATION * delta)
 	else:
@@ -30,25 +41,34 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
-	if Input.is_action_just_pressed("jeep_jump") and is_on_floor():
+	var jump_down := PadInput.down(pad_device, "jeep_jump", [JOY_BUTTON_A])
+	if jump_down and not _jump_was_down and is_on_floor():
 		velocity.y = JUMP_VELOCITY
+	_jump_was_down = jump_down
 
 	move_and_slide()
 	position.x = clampf(position.x, MIN_X, MAX_X)
 
 	# -1 = aim up, +1 = aim down, 0 = keep current angle
 	var aim := Input.get_axis("jeep_aim_up", "jeep_aim_down")
+	if pad_device >= 0:
+		aim -= float(Input.is_joy_button_pressed(pad_device, JOY_BUTTON_LEFT_SHOULDER))
+		aim += float(Input.is_joy_button_pressed(pad_device, JOY_BUTTON_RIGHT_SHOULDER))
+		aim = clampf(aim, -1.0, 1.0)
 	if aim != 0.0:
 		_turret.rotation = clampf(
 			_turret.rotation + aim * deg_to_rad(AIM_SPEED_DEG) * delta,
 			deg_to_rad(-90.0), 0.0
 		)
 
-	if Input.is_action_just_pressed("jeep_autofire"):
+	var autofire_down := PadInput.down(pad_device, "jeep_autofire", [JOY_BUTTON_Y])
+	if autofire_down and not _autofire_was_down:
 		_autofire = not _autofire
+	_autofire_was_down = autofire_down
 
 	_fire_timer -= delta
-	if (Input.is_action_pressed("jeep_fire") or _autofire) and _fire_timer <= 0.0:
+	var fire_down := PadInput.down(pad_device, "jeep_fire", [JOY_BUTTON_X], JOY_AXIS_TRIGGER_RIGHT)
+	if (fire_down or _autofire) and _fire_timer <= 0.0:
 		_fire_timer = FIRE_COOLDOWN
 		_shoot()
 

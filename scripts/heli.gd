@@ -1,4 +1,7 @@
+class_name Heli
 extends CharacterBody2D
+
+const PadInput := preload("res://scripts/pad_input.gd")
 
 const SPEED := 280.0
 const ACCELERATION := 2400.0
@@ -13,16 +16,20 @@ const MAX_Y := 50.0
 
 @export var bullet_scene: PackedScene
 
+## Gamepad device id, or -1 for keyboard only.
+var pad_device := -1
+
 @onready var _rotor: Polygon2D = $Rotor
 @onready var _projectiles: Node2D = get_parent().get_node("Projectiles")
 
 var _fire_timer := 0.0
 var _autofire := false
+var _autofire_was_down := false
 var _rotor_phase := 0.0
 
 
 func _physics_process(delta: float) -> void:
-	var direction := Input.get_vector("heli_left", "heli_right", "heli_up", "heli_down")
+	var direction := PadInput.move(pad_device, "heli_left", "heli_right", "heli_up", "heli_down")
 	if direction != Vector2.ZERO:
 		velocity = velocity.move_toward(direction.normalized() * SPEED, ACCELERATION * delta)
 	else:
@@ -32,11 +39,14 @@ func _physics_process(delta: float) -> void:
 	position.x = clampf(position.x, MIN_X, MAX_X)
 	position.y = clampf(position.y, MIN_Y, MAX_Y)
 
-	if Input.is_action_just_pressed("heli_autofire"):
+	var autofire_down := PadInput.down(pad_device, "heli_autofire", [JOY_BUTTON_Y])
+	if autofire_down and not _autofire_was_down:
 		_autofire = not _autofire
+	_autofire_was_down = autofire_down
 
 	_fire_timer -= delta
-	if (Input.is_action_pressed("heli_fire") or _autofire) and _fire_timer <= 0.0:
+	var fire_down := PadInput.down(pad_device, "heli_fire", [JOY_BUTTON_X], JOY_AXIS_TRIGGER_RIGHT)
+	if (fire_down or _autofire) and _fire_timer <= 0.0:
 		_fire_timer = FIRE_COOLDOWN
 		_shoot()
 
