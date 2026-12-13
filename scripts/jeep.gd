@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
-	var jump_down := PadInput.down(pad_device, "jeep_jump", [JOY_BUTTON_A])
+	var jump_down := _jump_down()
 	if jump_down and not _jump_was_down and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 	_jump_was_down = jump_down
@@ -78,8 +78,15 @@ func _physics_process(delta: float) -> void:
 
 ## Forget held-button edges so nothing queued while paused fires on resume.
 func reset_input() -> void:
-	_jump_was_down = PadInput.down(pad_device, "jeep_jump", [JOY_BUTTON_A])
+	_jump_was_down = _jump_down()
 	_autofire_was_down = PadInput.down(pad_device, "jeep_autofire", [JOY_BUTTON_Y])
+
+
+func _jump_down() -> bool:
+	return PadInput.down(
+		pad_device, "jeep_jump",
+		[JOY_BUTTON_A, JOY_BUTTON_DPAD_UP], JOY_AXIS_TRIGGER_LEFT
+	)
 
 
 func _shoot() -> void:

@@ -28,7 +28,7 @@ The `<` key is the one between left `Shift` and `Y` on ISO (e.g. German) keyboar
 
 With gamepads (Xbox layout), pad 1 drives the jeep and pad 2 the heli, so connect the jeep's controller first:
 
-* Jeep pad: left stick/D-pad move, `A` jump, `LB`/`RB` or the right stick's vertical axis for cannon up/down, right trigger or `X` fire, `Y` auto-fire
+* Jeep pad: left stick/D-pad move, `A`/left trigger/D-pad up jump, `LB`/`RB` or the right stick's vertical axis for cannon up/down, right trigger or `X` fire, `Y` auto-fire
 * Heli pad: left stick/D-pad fly, right trigger or `X` fire, `Y` auto-fire
 
 While playing, `F1` assigns the first connected pad to the heli (and the second, if present, to the jeep); `F2` assigns the first pad to the jeep. `F3` forces the jeep back to keyboard-only, `F4` does the same for the heli; pressing `F1`/`F2` clears the matching keyboard-only flag. With a single pad, the other vehicle stays on keyboard.
