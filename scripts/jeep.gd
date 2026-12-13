@@ -73,6 +73,12 @@ func _physics_process(delta: float) -> void:
 		_shoot()
 
 
+## Forget held-button edges so nothing queued while paused fires on resume.
+func reset_input() -> void:
+	_jump_was_down = PadInput.down(pad_device, "jeep_jump", [JOY_BUTTON_A])
+	_autofire_was_down = PadInput.down(pad_device, "jeep_autofire", [JOY_BUTTON_Y])
+
+
 func _shoot() -> void:
 	var bullet := bullet_scene.instantiate()
 	_projectiles.add_child(bullet)

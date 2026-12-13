@@ -47,6 +47,11 @@ func _process(_delta: float) -> void:
 	]
 
 
+func reset_player_input() -> void:
+	_jeep.reset_input()
+	_heli.reset_input()
+
+
 func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
 	_assign_pads()
 

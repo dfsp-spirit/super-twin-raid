@@ -17,6 +17,8 @@ godot -e --path .   # open the project in the editor
 godot --path .      # run the prototype
 ```
 
+The game starts in a menu. `New Game`/`Resume` starts or returns to the game, `Settings` holds `Controls`, `Game Options` and `Audio` (placeholders for now). Navigate with the arrow keys/left stick/D-pad, confirm with `Enter`/`A`, go back with `Esc`/`B`. `Esc` or the controller's `Start` button opens the menu in-game; at the top level it resumes, while deeper levels it goes one level up.
+
 Prototype controls (both players share one keyboard):
 
 * Jeep: `A`/`D` drive, `W` or `Space` jump, `Shift`/`Ctrl` or `R`/`F` aim cannon up/down, `<`, `M` or `T` fire, `S` toggle auto-fire

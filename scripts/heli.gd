@@ -57,6 +57,11 @@ func _process(delta: float) -> void:
 	_rotor.scale.x = maxf(absf(cos(_rotor_phase)), 0.15)
 
 
+## Forget held-button edges so nothing queued while paused fires on resume.
+func reset_input() -> void:
+	_autofire_was_down = PadInput.down(pad_device, "heli_autofire", [JOY_BUTTON_Y])
+
+
 func _shoot() -> void:
 	_spawn_bullet(Vector2(40, -1), 0.0)
 	_spawn_bullet(Vector2(26, 10), deg_to_rad(45.0))

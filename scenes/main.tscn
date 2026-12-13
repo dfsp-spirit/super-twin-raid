@@ -8,6 +8,7 @@
 size = Vector2(4000, 80)
 
 [node name="Main" type="Node2D"]
+process_mode = 1
 script = ExtResource("1_main")
 
 [node name="Camera2D" type="Camera2D" parent="."]
@@ -97,4 +98,4 @@ offset_right = 630.0
 offset_bottom = 58.0
 theme_override_colors/font_color = Color(1, 1, 1, 0.55)
 theme_override_font_sizes/font_size = 10
-text = "F1: 1ST PAD->HELI · F2: 1ST PAD->JEEP · F3: JEEP->KEYBOARD · F4: HELI->KEYBOARD"
+text = "F1: 1ST PAD->HELI · F2: 1ST PAD->JEEP · F3/F4: KEYBOARD · ESC/START: MENU"

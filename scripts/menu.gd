@@ -1,0 +1,242 @@
+class_name GameMenu
+extends CanvasLayer
+
+signal action_selected(action_id: String)
+signal closed
+
+const REPEAT_DELAY := 0.25
+const REPEAT_RATE := 0.08
+const INPUT_BLOCK := 0.15
+const PAGE_INPUT_BLOCK := 0.1
+
+const COLOR_ACTIVE := Color(1.0, 0.85, 0.3)
+const COLOR_INACTIVE := Color(0.68, 0.72, 0.78)
+const COLOR_INFO := Color(0.55, 0.6, 0.66)
+
+const PAGE_TITLES := {
+	"settings": "Settings",
+	"controls": "Controls",
+	"game_options": "Game Options",
+	"audio": "Audio",
+}
+
+@onready var _title: Label = $Layout/Title
+@onready var _items_box: VBoxContainer = $Layout/Items
+
+var _stack: Array[String] = []
+var _selection := {}
+var _index := 0
+var _in_game := false
+var _active := false
+var _input_block := 0.0
+var _repeat_dir := 0
+var _repeat_timer := 0.0
+
+var _active_style: StyleBoxFlat
+var _inactive_style: StyleBoxEmpty
+
+
+func _ready() -> void:
+	_active_style = StyleBoxFlat.new()
+	_active_style.bg_color = Color(0.1, 0.14, 0.22, 0.85)
+	_active_style.border_color = COLOR_ACTIVE
+	_active_style.set_border_width_all(2)
+	_active_style.set_corner_radius_all(2)
+	_active_style.content_margin_left = 8
+	_active_style.content_margin_right = 8
+	_active_style.content_margin_top = 2
+	_active_style.content_margin_bottom = 2
+
+	# Border is drawn inside the box, so equal outer size needs smaller margins.
+	_inactive_style = StyleBoxEmpty.new()
+	_inactive_style.content_margin_left = 10
+	_inactive_style.content_margin_right = 10
+	_inactive_style.content_margin_top = 4
+	_inactive_style.content_margin_bottom = 4
+
+	visible = false
+
+
+func open(in_game: bool) -> void:
+	_in_game = in_game
+	_stack = ["top"]
+	_selection = {"top": 0}
+	_index = 0
+	_active = true
+	_input_block = INPUT_BLOCK
+	_repeat_dir = 0
+	visible = true
+	_refresh()
+
+
+func close() -> void:
+	_active = false
+	visible = false
+
+
+func current_page() -> String:
+	return _page()
+
+
+func is_at_top() -> bool:
+	return _stack.size() == 1
+
+
+func current_index() -> int:
+	return _index
+
+
+func current_labels() -> PackedStringArray:
+	var labels := PackedStringArray()
+	for item in _items_for(_page()):
+		labels.append(item["label"])
+	return labels
+
+
+func _process(delta: float) -> void:
+	if not _active:
+		return
+	if _input_block > 0.0:
+		_input_block -= delta
+		return
+
+	_handle_direction(delta)
+
+	if Input.is_action_just_pressed("ui_accept"):
+		_activate(_items_for(_page())[_index])
+	elif Input.is_action_just_pressed("ui_cancel"):
+		_back_or_close()
+
+
+func _handle_direction(delta: float) -> void:
+	var dir := 0
+	if Input.is_action_pressed("ui_up"):
+		dir = -1
+	elif Input.is_action_pressed("ui_down"):
+		dir = 1
+
+	if dir == 0:
+		_repeat_dir = 0
+		return
+
+	if dir != _repeat_dir:
+		_repeat_dir = dir
+		_repeat_timer = REPEAT_DELAY
+		_move(dir)
+		return
+
+	_repeat_timer -= delta
+	if _repeat_timer <= 0.0:
+		_repeat_timer = REPEAT_RATE
+		_move(dir)
+
+
+func _move(dir: int) -> void:
+	var items := _items_for(_page())
+	if items.is_empty():
+		return
+	_index = wrapi(_index + dir, 0, items.size())
+	_selection[_page()] = _index
+	_refresh()
+
+
+func _activate(item: Dictionary) -> void:
+	match item["type"]:
+		"action":
+			action_selected.emit(item["id"])
+		"submenu":
+			_push(item["id"])
+		"back":
+			_pop()
+
+
+func _back_or_close() -> void:
+	if _stack.size() > 1:
+		_pop()
+	else:
+		closed.emit()
+
+
+func _push(page: String) -> void:
+	_selection[_page()] = _index
+	_stack.append(page)
+	_index = _selection.get(page, 0)
+	_input_block = PAGE_INPUT_BLOCK
+	_refresh()
+
+
+func _pop() -> void:
+	_stack.pop_back()
+	_index = _selection.get(_page(), 0)
+	_input_block = PAGE_INPUT_BLOCK
+	_refresh()
+
+
+func _page() -> String:
+	return _stack.back()
+
+
+func _items_for(page: String) -> Array:
+	match page:
+		"top":
+			var items := []
+			if _in_game:
+				items.append({"type": "action", "id": "resume", "label": "Resume"})
+			else:
+				items.append({"type": "action", "id": "new_game", "label": "New Game"})
+			items.append({"type": "submenu", "id": "settings", "label": "Settings"})
+			return items
+		"settings":
+			return [
+				{"type": "submenu", "id": "controls", "label": "Controls"},
+				{"type": "submenu", "id": "game_options", "label": "Game Options"},
+				{"type": "submenu", "id": "audio", "label": "Audio"},
+				{"type": "back", "label": "Back"},
+			]
+		"controls":
+			return [
+				{"type": "info", "label": "Control setup: coming soon"},
+				{"type": "back", "label": "Back"},
+			]
+		"game_options":
+			return [
+				{"type": "info", "label": "No options yet"},
+				{"type": "back", "label": "Back"},
+			]
+		"audio":
+			return [
+				{"type": "info", "label": "No audio options yet"},
+				{"type": "back", "label": "Back"},
+			]
+	return []
+
+
+func _refresh() -> void:
+	for child in _items_box.get_children():
+		child.free()
+
+	var items := _items_for(_page())
+	_index = clampi(_index, 0, maxi(items.size() - 1, 0))
+	_title.text = PAGE_TITLES.get(_page(), "SUPER TWIN RAID")
+
+	for i in items.size():
+		_items_box.add_child(_make_row(items[i], i == _index))
+
+
+func _make_row(item: Dictionary, active: bool) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(240, 0)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.add_theme_stylebox_override("panel", _active_style if active else _inactive_style)
+
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", 20)
+	var text: String = item["label"]
+	if item["type"] == "info":
+		label.text = text
+		label.add_theme_color_override("font_color", COLOR_INFO)
+	else:
+		label.text = ("> " if active else "   ") + text
+		label.add_theme_color_override("font_color", COLOR_ACTIVE if active else COLOR_INACTIVE)
+	panel.add_child(label)
+	return panel
