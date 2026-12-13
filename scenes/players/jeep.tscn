@@ -1,0 +1,43 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/jeep.gd" id="1_jeep"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/bullet.tscn" id="2_bullet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(56, 26)
+
+[node name="Jeep" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_jeep")
+bullet_scene = ExtResource("2_bullet")
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.22, 0.5, 0.24, 1)
+polygon = PackedVector2Array(-28, -10, 28, -10, 28, 10, -28, 10)
+
+[node name="Cabin" type="Polygon2D" parent="."]
+color = Color(0.32, 0.62, 0.32, 1)
+polygon = PackedVector2Array(-6, -20, 14, -20, 14, -10, -6, -10)
+
+[node name="WheelRear" type="Polygon2D" parent="."]
+color = Color(0.08, 0.08, 0.08, 1)
+polygon = PackedVector2Array(-26, 8, -14, 8, -14, 18, -26, 18)
+
+[node name="WheelFront" type="Polygon2D" parent="."]
+color = Color(0.08, 0.08, 0.08, 1)
+polygon = PackedVector2Array(14, 8, 26, 8, 26, 18, 14, 18)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="TurretPivot" type="Node2D" parent="."]
+position = Vector2(-10, -14)
+
+[node name="Barrel" type="Polygon2D" parent="TurretPivot"]
+color = Color(0.62, 0.66, 0.6, 1)
+polygon = PackedVector2Array(0, -3, 40, -3, 40, 3, 0, 3)
+
+[node name="MuzzleMarker" type="Marker2D" parent="TurretPivot"]
+position = Vector2(40, 0)

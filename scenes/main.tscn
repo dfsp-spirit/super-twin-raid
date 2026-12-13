@@ -1,0 +1,73 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
+[ext_resource type="PackedScene" path="res://scenes/players/heli.tscn" id="3_heli"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(4000, 80)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="Hills" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.35, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="HillShape" type="Polygon2D" parent="Hills"]
+color = Color(0.22, 0.32, 0.27, 1)
+polygon = PackedVector2Array(0, 120, 0, 78, 70, 42, 140, 92, 220, 36, 300, 96, 380, 50, 460, 100, 540, 62, 640, 90, 640, 120)
+
+[node name="Ground" type="Parallax2D" parent="."]
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Fill" type="Polygon2D" parent="Ground"]
+color = Color(0.24, 0.34, 0.16, 1)
+polygon = PackedVector2Array(0, 120, 0, 360, 640, 360, 640, 120)
+
+[node name="Edge" type="Polygon2D" parent="Ground"]
+color = Color(0.4, 0.52, 0.22, 1)
+polygon = PackedVector2Array(0, 120, 0, 126, 640, 126, 640, 120)
+
+[node name="Playfield" type="Node2D" parent="."]
+
+[node name="Floor" type="StaticBody2D" parent="Playfield"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Playfield/Floor"]
+position = Vector2(0, 160)
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Jeep" parent="Playfield" instance=ExtResource("2_jeep")]
+position = Vector2(-120, 102)
+
+[node name="Heli" parent="Playfield" instance=ExtResource("3_heli")]
+position = Vector2(-220, -60)
+
+[node name="Projectiles" type="Node2D" parent="Playfield"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Debug" type="Label" parent="HUD"]
+offset_left = 10.0
+offset_top = 4.0
+offset_right = 320.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(1, 0.95, 0.5, 1)
+theme_override_font_sizes/font_size = 13
+text = "FPS"
+
+[node name="Help" type="Label" parent="HUD"]
+offset_left = 340.0
+offset_top = 4.0
+offset_right = 634.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 11
+text = "JEEP A/D W SFT/CTR </M>  ·  HELI ARROWS RCTRL"
+horizontal_alignment = 2
