@@ -11,6 +11,7 @@ const JUMP_VELOCITY := -560.0
 const AIM_SPEED_DEG := 130.0
 const FIRE_COOLDOWN := 0.12
 const BULLET_SPEED := 900.0
+const INVULNERABLE_TIME := 1.0
 const MIN_X := -290.0
 const MAX_X := 290.0
 
@@ -27,6 +28,7 @@ var _fire_timer := 0.0
 var _autofire := false
 var _jump_was_down := false
 var _autofire_was_down := false
+var _invulnerable := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -74,6 +76,25 @@ func _physics_process(delta: float) -> void:
 	if (fire_down or _autofire) and _fire_timer <= 0.0:
 		_fire_timer = FIRE_COOLDOWN
 		_shoot()
+
+
+func _process(delta: float) -> void:
+	if _invulnerable > 0.0:
+		_invulnerable -= delta
+		modulate.a = 0.35 if int(_invulnerable * 20.0) % 2 == 0 else 1.0
+		if _invulnerable <= 0.0:
+			modulate.a = 1.0
+
+
+## Called by enemies on contact. Placeholder until lives/respawn exist.
+func hit() -> void:
+	if _invulnerable > 0.0:
+		return
+	_invulnerable = INVULNERABLE_TIME
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable > 0.0
 
 
 ## Forget held-button edges so nothing queued while paused fires on resume.

@@ -1,6 +1,7 @@
 extends Node2D
 
-const SCROLL_SPEED := 120.0
+const Config := preload("res://scripts/game_config.gd")
+const SCROLL_SPEED := Config.SCROLL_SPEED
 
 @onready var _camera: Camera2D = $Camera2D
 @onready var _playfield: Node2D = $Playfield

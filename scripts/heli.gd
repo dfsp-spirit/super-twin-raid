@@ -9,6 +9,7 @@ const FRICTION := 3000.0
 const FIRE_COOLDOWN := 0.09
 const BULLET_SPEED := 900.0
 const ROTOR_SPEED := 26.0
+const INVULNERABLE_TIME := 1.0
 const MIN_X := -290.0
 const MAX_X := 290.0
 const MIN_Y := -160.0
@@ -26,6 +27,7 @@ var _fire_timer := 0.0
 var _autofire := false
 var _autofire_was_down := false
 var _rotor_phase := 0.0
+var _invulnerable := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -55,6 +57,23 @@ func _process(delta: float) -> void:
 	# Fake a spinning rotor by squashing the rotor bar horizontally.
 	_rotor_phase += delta * ROTOR_SPEED
 	_rotor.scale.x = maxf(absf(cos(_rotor_phase)), 0.15)
+
+	if _invulnerable > 0.0:
+		_invulnerable -= delta
+		modulate.a = 0.35 if int(_invulnerable * 20.0) % 2 == 0 else 1.0
+		if _invulnerable <= 0.0:
+			modulate.a = 1.0
+
+
+## Called by enemies on contact. Placeholder until lives/respawn exist.
+func hit() -> void:
+	if _invulnerable > 0.0:
+		return
+	_invulnerable = INVULNERABLE_TIME
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable > 0.0
 
 
 ## Forget held-button edges so nothing queued while paused fires on resume.

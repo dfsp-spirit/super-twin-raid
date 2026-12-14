@@ -26,6 +26,8 @@ Prototype controls (both players share one keyboard):
 
 The `<` key is the one between left `Shift` and `Y` on ISO (e.g. German) keyboards.
 
+A placeholder spawner currently sends two enemy types at you: red kamikaze helicopters flying straight at the helicopter (2 hits to destroy), and ground turrets that stay fixed relative to the scrolling ground (3 hits). Enemies explode when destroyed, and touching one destroys it while the player briefly blinks. Lives and respawning are not implemented yet.
+
 With gamepads (Xbox layout), pad 1 drives the jeep and pad 2 the heli, so connect the jeep's controller first:
 
 * Jeep pad: left stick/D-pad move, `A`/left trigger/D-pad up jump, `LB`/`RB` or the right stick's vertical axis for cannon up/down, right trigger or `X` fire, `Y` auto-fire
