@@ -32,5 +32,10 @@ polygon = PackedVector2Array(-56, -14, -48, -14, -48, 3, -56, 3)
 color = Color(0.75, 0.78, 0.8, 1)
 polygon = PackedVector2Array(-46, -19.5, 46, -19.5, 46, -16.5, -46, -16.5)
 
+[node name="ShieldBubble" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.7, 0.88, 1, 0.35)
+polygon = PackedVector2Array(50.0, -3.0, 47.6, 12.5, 40.5, 26.4, 29.4, 37.5, 15.5, 44.6, 0.0, 47.0, -15.5, 44.6, -29.4, 37.5, -40.5, 26.4, -47.6, 12.5, -50.0, -3.0, -47.6, -18.5, -40.5, -32.4, -29.4, -43.5, -15.5, -50.6, -0.0, -53.0, 15.5, -50.6, 29.4, -43.5, 40.5, -32.4, 47.6, -18.5)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

@@ -47,9 +47,11 @@ func _process(_delta: float) -> void:
 		Engine.get_frames_per_second(), SCROLL_SPEED,
 		Input.get_connected_joypads(), _jeep.pad_device, _heli.pad_device
 	]
-	_upgrades_label.text = "POWER SHOT  JEEP: %s  HELI: %s" % [
+	_upgrades_label.text = "JEEP  PS:%s SH:%s   HELI  PS:%s SH:%s" % [
 		"ON" if _jeep.has_power_shot else "-",
+		"ON" if _jeep.has_shield() else "-",
 		"ON" if _heli.has_power_shot else "-",
+		"ON" if _heli.has_shield() else "-",
 	]
 
 

@@ -12,6 +12,7 @@ const AIM_SPEED_DEG := 130.0
 const FIRE_COOLDOWN := 0.12
 const BULLET_SPEED := 900.0
 const POWER_SHOT_SPREAD_DEG := 6.0
+const SHIELD_TIME := 8.0
 const INVULNERABLE_TIME := 1.0
 const MIN_X := -290.0
 const MAX_X := 290.0
@@ -23,6 +24,7 @@ var pad_device := -1
 
 @onready var _turret: Node2D = $TurretPivot
 @onready var _muzzle: Marker2D = $TurretPivot/MuzzleMarker
+@onready var _shield_bubble: Polygon2D = $ShieldBubble
 @onready var _projectiles: Node2D = get_parent().get_node("Projectiles")
 
 var _fire_timer := 0.0
@@ -31,6 +33,7 @@ var _jump_was_down := false
 var _autofire_was_down := false
 var _invulnerable := 0.0
 var has_power_shot := false
+var _shield_time := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -81,6 +84,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _shield_time > 0.0:
+		_shield_time = maxf(_shield_time - delta, 0.0)
+		_shield_bubble.visible = _shield_time > 0.0
 	if _invulnerable > 0.0:
 		_invulnerable -= delta
 		modulate.a = 0.35 if int(_invulnerable * 20.0) % 2 == 0 else 1.0
@@ -90,7 +96,7 @@ func _process(delta: float) -> void:
 
 ## Called by enemies on contact. Placeholder until lives/respawn exist.
 func hit() -> void:
-	if _invulnerable > 0.0:
+	if is_invulnerable():
 		return
 	_invulnerable = INVULNERABLE_TIME
 	has_power_shot = false
@@ -100,8 +106,17 @@ func grant_power_shot() -> void:
 	has_power_shot = true
 
 
+func grant_shield() -> void:
+	_shield_time = SHIELD_TIME
+	_shield_bubble.visible = true
+
+
 func is_invulnerable() -> bool:
-	return _invulnerable > 0.0
+	return _invulnerable > 0.0 or _shield_time > 0.0
+
+
+func has_shield() -> bool:
+	return _shield_time > 0.0
 
 
 ## Forget held-button edges so nothing queued while paused fires on resume.

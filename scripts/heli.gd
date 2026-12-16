@@ -9,6 +9,7 @@ const FRICTION := 3000.0
 const FIRE_COOLDOWN := 0.09
 const BULLET_SPEED := 900.0
 const POWER_SHOT_OFFSET := Vector2(40, 6)
+const SHIELD_TIME := 8.0
 const ROTOR_SPEED := 26.0
 const INVULNERABLE_TIME := 1.0
 const MIN_X := -290.0
@@ -22,6 +23,7 @@ const MAX_Y := 50.0
 var pad_device := -1
 
 @onready var _rotor: Polygon2D = $Rotor
+@onready var _shield_bubble: Polygon2D = $ShieldBubble
 @onready var _projectiles: Node2D = get_parent().get_node("Projectiles")
 
 var _fire_timer := 0.0
@@ -30,6 +32,7 @@ var _autofire_was_down := false
 var _rotor_phase := 0.0
 var _invulnerable := 0.0
 var has_power_shot := false
+var _shield_time := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -60,6 +63,9 @@ func _process(delta: float) -> void:
 	_rotor_phase += delta * ROTOR_SPEED
 	_rotor.scale.x = maxf(absf(cos(_rotor_phase)), 0.15)
 
+	if _shield_time > 0.0:
+		_shield_time = maxf(_shield_time - delta, 0.0)
+		_shield_bubble.visible = _shield_time > 0.0
 	if _invulnerable > 0.0:
 		_invulnerable -= delta
 		modulate.a = 0.35 if int(_invulnerable * 20.0) % 2 == 0 else 1.0
@@ -69,7 +75,7 @@ func _process(delta: float) -> void:
 
 ## Called by enemies on contact. Placeholder until lives/respawn exist.
 func hit() -> void:
-	if _invulnerable > 0.0:
+	if is_invulnerable():
 		return
 	_invulnerable = INVULNERABLE_TIME
 	has_power_shot = false
@@ -79,8 +85,17 @@ func grant_power_shot() -> void:
 	has_power_shot = true
 
 
+func grant_shield() -> void:
+	_shield_time = SHIELD_TIME
+	_shield_bubble.visible = true
+
+
 func is_invulnerable() -> bool:
-	return _invulnerable > 0.0
+	return _invulnerable > 0.0 or _shield_time > 0.0
+
+
+func has_shield() -> bool:
+	return _shield_time > 0.0
 
 
 ## Forget held-button edges so nothing queued while paused fires on resume.
