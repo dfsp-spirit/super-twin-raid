@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/spawner.gd" id="4_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_heli.tscn" id="5_enemy_heli"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_turret.tscn" id="6_turret"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/power_shot.tscn" id="7_power_shot"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 80)
@@ -61,6 +62,7 @@ position = Vector2(-220, -60)
 script = ExtResource("4_spawner")
 enemy_heli_scene = ExtResource("5_enemy_heli")
 turret_scene = ExtResource("6_turret")
+power_shot_scene = ExtResource("7_power_shot")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -100,6 +102,16 @@ offset_bottom = 46.0
 theme_override_colors/font_color = Color(1, 1, 1, 0.55)
 theme_override_font_sizes/font_size = 10
 text = "PAD2 HELI: STICK MOVE · RT/X FIRE · Y AUTO"
+
+[node name="Upgrades" type="Label" parent="HUD"]
+offset_left = 340.0
+offset_top = 58.0
+offset_right = 634.0
+offset_bottom = 70.0
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 0.85)
+theme_override_font_sizes/font_size = 10
+text = "POWER SHOT  JEEP: -  HELI: -"
+horizontal_alignment = 2
 
 [node name="PadHelp3" type="Label" parent="HUD"]
 offset_left = 10.0

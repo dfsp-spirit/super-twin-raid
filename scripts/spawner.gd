@@ -2,20 +2,27 @@ extends Node2D
 
 @export var enemy_heli_scene: PackedScene
 @export var turret_scene: PackedScene
+@export var power_shot_scene: PackedScene
 @export var heli_interval := 2.0
 @export var turret_interval := 3.0
+@export var pickup_interval := 8.0
+@export var max_pickups := 2
 @export var max_helis := 3
 @export var max_turrets := 2
 @export var spawn_x := 350.0
 @export var heli_min_y := -160.0
 @export var heli_max_y := 50.0
 @export var turret_y := 108.0
+@export var jeep_pickup_y := 100.0
+@export var heli_pickup_y := -40.0
 
 @onready var _enemies: Node2D = $"../Enemies"
 @onready var _heli: Node2D = $"../Heli"
 
 var _heli_timer := 1.0
 var _turret_timer := 2.5
+var _pickup_timer := 4.0
+var _next_pickup_for_heli := false
 
 
 func _physics_process(delta: float) -> void:
@@ -31,6 +38,12 @@ func _physics_process(delta: float) -> void:
 		if _count_in_group("enemy_turret") < max_turrets:
 			_spawn_turret()
 
+	_pickup_timer -= delta
+	if _pickup_timer <= 0.0:
+		_pickup_timer = pickup_interval
+		if _count_in_group("pickups") < max_pickups:
+			_spawn_pickup()
+
 
 func _spawn_heli() -> void:
 	var enemy := enemy_heli_scene.instantiate()
@@ -45,6 +58,14 @@ func _spawn_turret() -> void:
 	var enemy := turret_scene.instantiate()
 	enemy.position = Vector2(spawn_x, turret_y)
 	_enemies.add_child(enemy)
+
+
+func _spawn_pickup() -> void:
+	var pickup := power_shot_scene.instantiate()
+	pickup.for_heli = _next_pickup_for_heli
+	_next_pickup_for_heli = not _next_pickup_for_heli
+	pickup.position = Vector2(spawn_x, heli_pickup_y if pickup.for_heli else jeep_pickup_y)
+	_enemies.add_child(pickup)
 
 
 func _count_in_group(group: String) -> int:

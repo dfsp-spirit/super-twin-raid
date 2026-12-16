@@ -11,6 +11,7 @@ const JUMP_VELOCITY := -560.0
 const AIM_SPEED_DEG := 130.0
 const FIRE_COOLDOWN := 0.12
 const BULLET_SPEED := 900.0
+const POWER_SHOT_SPREAD_DEG := 6.0
 const INVULNERABLE_TIME := 1.0
 const MIN_X := -290.0
 const MAX_X := 290.0
@@ -29,6 +30,7 @@ var _autofire := false
 var _jump_was_down := false
 var _autofire_was_down := false
 var _invulnerable := 0.0
+var has_power_shot := false
 
 
 func _physics_process(delta: float) -> void:
@@ -91,6 +93,11 @@ func hit() -> void:
 	if _invulnerable > 0.0:
 		return
 	_invulnerable = INVULNERABLE_TIME
+	has_power_shot = false
+
+
+func grant_power_shot() -> void:
+	has_power_shot = true
 
 
 func is_invulnerable() -> bool:
@@ -111,8 +118,14 @@ func _jump_down() -> bool:
 
 
 func _shoot() -> void:
+	_spawn_bullet(0.0)
+	if has_power_shot:
+		_spawn_bullet(-deg_to_rad(POWER_SHOT_SPREAD_DEG))
+
+
+func _spawn_bullet(angle_offset: float) -> void:
 	var bullet := bullet_scene.instantiate()
 	_projectiles.add_child(bullet)
 	bullet.global_position = _muzzle.global_position
-	bullet.rotation = _turret.global_rotation
+	bullet.rotation = _turret.global_rotation + angle_offset
 	bullet.speed = BULLET_SPEED

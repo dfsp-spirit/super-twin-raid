@@ -8,6 +8,7 @@ const SCROLL_SPEED := Config.SCROLL_SPEED
 @onready var _jeep = $Playfield/Jeep
 @onready var _heli = $Playfield/Heli
 @onready var _debug_label: Label = $HUD/Debug
+@onready var _upgrades_label: Label = $HUD/Upgrades
 
 ## Whether the first connected pad goes to the jeep (true) or the heli (false).
 var _jeep_gets_first_pad := true
@@ -45,6 +46,10 @@ func _process(_delta: float) -> void:
 	_debug_label.text = "FPS %d  scroll %.0f  pads %s  jeep %d  heli %d" % [
 		Engine.get_frames_per_second(), SCROLL_SPEED,
 		Input.get_connected_joypads(), _jeep.pad_device, _heli.pad_device
+	]
+	_upgrades_label.text = "POWER SHOT  JEEP: %s  HELI: %s" % [
+		"ON" if _jeep.has_power_shot else "-",
+		"ON" if _heli.has_power_shot else "-",
 	]
 
 

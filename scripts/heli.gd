@@ -8,6 +8,7 @@ const ACCELERATION := 2400.0
 const FRICTION := 3000.0
 const FIRE_COOLDOWN := 0.09
 const BULLET_SPEED := 900.0
+const POWER_SHOT_OFFSET := Vector2(40, 6)
 const ROTOR_SPEED := 26.0
 const INVULNERABLE_TIME := 1.0
 const MIN_X := -290.0
@@ -28,6 +29,7 @@ var _autofire := false
 var _autofire_was_down := false
 var _rotor_phase := 0.0
 var _invulnerable := 0.0
+var has_power_shot := false
 
 
 func _physics_process(delta: float) -> void:
@@ -70,6 +72,11 @@ func hit() -> void:
 	if _invulnerable > 0.0:
 		return
 	_invulnerable = INVULNERABLE_TIME
+	has_power_shot = false
+
+
+func grant_power_shot() -> void:
+	has_power_shot = true
 
 
 func is_invulnerable() -> bool:
@@ -83,6 +90,8 @@ func reset_input() -> void:
 
 func _shoot() -> void:
 	_spawn_bullet(Vector2(40, -1), 0.0)
+	if has_power_shot:
+		_spawn_bullet(POWER_SHOT_OFFSET, 0.0)
 	_spawn_bullet(Vector2(26, 10), deg_to_rad(45.0))
 
 

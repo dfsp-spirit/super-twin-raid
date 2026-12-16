@@ -26,7 +26,7 @@ Prototype controls (both players share one keyboard):
 
 The `<` key is the one between left `Shift` and `Y` on ISO (e.g. German) keyboards.
 
-A placeholder spawner currently sends two enemy types at you: red kamikaze helicopters flying straight at the helicopter (2 hits to destroy), and ground turrets that stay fixed relative to the scrolling ground (3 hits). Enemies explode when destroyed, and touching one destroys it while the player briefly blinks. Lives and respawning are not implemented yet.
+A placeholder spawner currently sends two enemy types at you: red kamikaze helicopters flying straight at the helicopter (2 hits to destroy), and ground turrets that stay fixed relative to the scrolling ground (3 hits). It also drops a yellow `Power Shot` pickup every few seconds, alternating between a low ground pickup for the jeep and an airborne one for the helicopter. Collecting it doubles the jeep's cannon (a second stream angled 6° upward from the main one) or adds a parallel front stream to the helicopter (the 45° gun is unchanged). The upgrade is lost when the vehicle is hit; the HUD shows which vehicle currently has it. Enemies explode when destroyed, and touching one destroys it while the player briefly blinks. Lives and respawning are not implemented yet.
 
 With gamepads (Xbox layout), pad 1 drives the jeep and pad 2 the heli, so connect the jeep's controller first:
 
