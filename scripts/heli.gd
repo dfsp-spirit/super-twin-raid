@@ -35,6 +35,10 @@ var has_power_shot := false
 var _shield_time := 0.0
 
 
+func _ready() -> void:
+	add_to_group("player_heli")
+
+
 func _physics_process(delta: float) -> void:
 	var direction := PadInput.move(pad_device, "heli_left", "heli_right", "heli_up", "heli_down")
 	if direction != Vector2.ZERO:

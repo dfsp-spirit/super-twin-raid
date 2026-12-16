@@ -18,6 +18,7 @@ var _heli_keyboard_only := false
 
 
 func _ready() -> void:
+	$Playfield/Projectiles.add_to_group("projectile_container")
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_assign_pads()
 

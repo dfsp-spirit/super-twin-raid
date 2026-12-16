@@ -36,6 +36,10 @@ var has_power_shot := false
 var _shield_time := 0.0
 
 
+func _ready() -> void:
+	add_to_group("player_jeep")
+
+
 func _physics_process(delta: float) -> void:
 	var direction := PadInput.axis(
 		pad_device, "jeep_left", "jeep_right",
