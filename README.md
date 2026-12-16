@@ -17,7 +17,7 @@ godot -e --path .   # open the project in the editor
 godot --path .      # run the prototype
 ```
 
-The game starts in a menu. `New Game`/`Resume` starts or returns to the game, `Settings` holds `Controls`, `Game Options` and `Audio` (placeholders for now). In-game the menu also offers `Quit to Main Menu` (ends the run and returns to a fresh boot menu); `Exit to Desktop` is available from both. Navigate with the arrow keys/left stick/D-pad, confirm with `Enter`/`A`, go back with `Esc`/`B`. `Esc` or the controller's `Start` button opens the menu in-game; at the top level it resumes, while deeper levels it goes one level up.
+The game starts in a menu. `New Game`/`Resume` starts or returns to the game, `Settings` holds `Controls`, `Game Options` and `Audio` (placeholders for now). In-game the menu also offers `Quit to Main Menu` (ends the run and returns to a fresh boot menu); `Exit to Desktop` is available from both. Navigate with the arrow keys/left stick/D-pad, confirm with `Enter`/`A` or by left-clicking an entry (hovering highlights it with the mouse), go back with `Esc`/`B`. `Esc` or the controller's `Start` button opens the menu in-game; at the top level it resumes, while deeper levels it goes one level up.
 
 Prototype controls (both players share one keyboard):
 

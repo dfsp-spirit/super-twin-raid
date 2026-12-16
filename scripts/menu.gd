@@ -140,6 +140,40 @@ func _move(dir: int) -> void:
 	_refresh()
 
 
+func _on_row_hover(row_index: int, page: String) -> void:
+	if not _active or page != _page() or row_index == _index:
+		return
+	_select_row.call_deferred(row_index, page)
+
+
+func _on_row_clicked(row_index: int, page: String) -> void:
+	if not _active or page != _page():
+		return
+	_activate_row.call_deferred(row_index, page)
+
+
+func _select_row(row_index: int, page: String) -> void:
+	if not _active or page != _page():
+		return
+	var items := _items_for(_page())
+	if row_index < 0 or row_index >= items.size():
+		return
+	_index = row_index
+	_selection[_page()] = _index
+	_refresh()
+
+
+func _activate_row(row_index: int, page: String) -> void:
+	if not _active or page != _page():
+		return
+	var items := _items_for(_page())
+	if row_index < 0 or row_index >= items.size():
+		return
+	_index = row_index
+	_selection[_page()] = _index
+	_activate(items[_index])
+
+
 func _activate(item: Dictionary) -> void:
 	match item["type"]:
 		"action":
@@ -227,12 +261,18 @@ func _refresh() -> void:
 
 
 func _make_row(item: Dictionary, active: bool) -> PanelContainer:
+	var page := _page()
+	var row_index := _items_box.get_child_count()
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(240, 0)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	panel.add_theme_stylebox_override("panel", _active_style if active else _inactive_style)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.mouse_entered.connect(_on_row_hover.bind(row_index, page))
+	panel.gui_input.connect(_on_row_gui_input.bind(row_index, page))
 
 	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", 20)
 	var text: String = item["label"]
 	if item["type"] == "info":
@@ -243,3 +283,8 @@ func _make_row(item: Dictionary, active: bool) -> PanelContainer:
 		label.add_theme_color_override("font_color", COLOR_ACTIVE if active else COLOR_INACTIVE)
 	panel.add_child(label)
 	return panel
+
+
+func _on_row_gui_input(event: InputEvent, row_index: int, page: String) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_on_row_clicked(row_index, page)
