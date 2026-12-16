@@ -9,7 +9,7 @@ extends Node2D
 @export var spawn_x := 350.0
 @export var heli_min_y := -160.0
 @export var heli_max_y := 50.0
-@export var turret_y := 112.0
+@export var turret_y := 108.0
 
 @onready var _enemies: Node2D = $"../Enemies"
 @onready var _heli: Node2D = $"../Heli"
