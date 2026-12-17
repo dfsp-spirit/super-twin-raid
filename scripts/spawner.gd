@@ -2,16 +2,19 @@ extends Node2D
 
 @export var enemy_heli_scene: PackedScene
 @export var turret_scene: PackedScene
+@export var missile_turret_scene: PackedScene
 @export var power_shot_scene: PackedScene
 @export var shield_scene: PackedScene
 @export var heli_interval := 2.0
 @export var turret_interval := 3.0
+@export var missile_turret_interval := 5.0
 @export var pickup_interval := 8.0
 @export var max_pickups := 2
 @export var shield_interval := 12.0
 @export var max_shields := 2
 @export var max_helis := 3
 @export var max_turrets := 2
+@export var max_missile_turrets := 2
 @export var spawn_x := 350.0
 @export var heli_min_y := -160.0
 @export var heli_max_y := 50.0
@@ -24,6 +27,7 @@ extends Node2D
 
 var _heli_timer := 1.0
 var _turret_timer := 2.5
+var _missile_turret_timer := 5.0
 var _pickup_timer := 4.0
 var _next_pickup_for_heli := false
 var _shield_timer := 6.0
@@ -42,6 +46,12 @@ func _physics_process(delta: float) -> void:
 		_turret_timer = turret_interval
 		if _count_in_group("enemy_turret") < max_turrets:
 			_spawn_turret()
+
+	_missile_turret_timer -= delta
+	if _missile_turret_timer <= 0.0:
+		_missile_turret_timer = missile_turret_interval
+		if _count_in_group("enemy_missile_turret") < max_missile_turrets:
+			_spawn_missile_turret()
 
 	_pickup_timer -= delta
 	if _pickup_timer <= 0.0:
@@ -67,6 +77,12 @@ func _spawn_heli() -> void:
 
 func _spawn_turret() -> void:
 	var enemy := turret_scene.instantiate()
+	enemy.position = Vector2(spawn_x, turret_y)
+	_enemies.add_child(enemy)
+
+
+func _spawn_missile_turret() -> void:
+	var enemy := missile_turret_scene.instantiate()
 	enemy.position = Vector2(spawn_x, turret_y)
 	_enemies.add_child(enemy)
 

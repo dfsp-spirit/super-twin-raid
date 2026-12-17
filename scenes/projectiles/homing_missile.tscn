@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/homing_missile.gd" id="1_homing"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_missile"]
+size = Vector2(14, 6)
+
+[node name="HomingMissile" type="Area2D"]
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_homing")
+max_hp = 1
+speed = 120.0
+turn_radius = 60.0
+
+[node name="FinTop" type="Polygon2D" parent="."]
+color = Color(0.6, 0.22, 0.1, 1)
+polygon = PackedVector2Array(-7, -2.5, -4, -2.5, -7, -5.5)
+
+[node name="FinBottom" type="Polygon2D" parent="."]
+color = Color(0.6, 0.22, 0.1, 1)
+polygon = PackedVector2Array(-7, 2.5, -4, 2.5, -7, 5.5)
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.95, 0.55, 0.12, 1)
+polygon = PackedVector2Array(-7, -2.5, 4, -2.5, 7, 0, 4, 2.5, -7, 2.5)
+
+[node name="Nose" type="Polygon2D" parent="."]
+color = Color(1, 0.9, 0.55, 1)
+polygon = PackedVector2Array(2, -1.5, 7, 0, 2, 1.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_missile")
