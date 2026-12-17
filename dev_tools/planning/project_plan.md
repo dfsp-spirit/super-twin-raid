@@ -122,3 +122,38 @@
 * Rogue-lite progression with permanent upgrades
 * 2.5D or 3D, support for meshes, lighting, etc. It's strictly a 2D sprite-based game.
 * Floor as curves, and the thus the need for the jeep to follow special terrain. The ground is always flat.
+
+
+## List of enemy attack types and enemies
+
+* There are only a very limited number of enemy attack types, and each of them is used by several different enemy types
+* one enemy model always uses only one fixed attack type, so players know what attack to expect when seeing the enemy
+* In later maps, there are variations of enemies which act the same as other enemies but have a different model and may be slightly more dangeours, e.g., have higher fire rate or their ammo flies a bit faster
+
+### Enemy attack types
+
+* Unguided missiles (see feature list above): fired at current player position (heli or jeep). Fly in straight line. Indestructible, so player has to move to avoid.
+* Guided missiles (see feature list above): slightly homing, destructible.
+* Collision: the player takes damage when he collides with enemies. Some enemies, like ground mines, do not shoot, and the risk of collision is their only danger.
+
+### Enemy types
+
+Many enemies spawn not alone, but as a squad of identical enemies that follow an identical path on the screen. Typically 4 to 8 of them. In the extreme case, it may only 1, but we should in general think of enemies as squads.
+
+* Fast crash heli: fast helis that do not shoot but the heli player must avoid crashing into them
+* Attack jet: very fast, late-game variant of the fast crash heli.
+* Attack heli unguided: slower heli that shoots at both players with Unguided Missiles
+* Attack heli guided: slower heli that shoots at both players with Guided Missiles
+* Tank guided
+* Tank unguided
+* Ground-based attack turret guided
+* Ground-based attack turret unguided
+* Ground mine, indestructible. Jeep needs to jump over it.
+* Ground mine, destructible. Jeep needs to jump over it. Jeep cannot shoot it due to the cannon not being able to go low enough to hit it (its very flat), but heli can help jeep by shooting it with 45 degree weak cannon. Use sparingly: people may play jeep only!
+* Air mine, destructible.
+* Air mine, indestructible.
+* Underground missile silo: hole in ground that periodically releases large, destructible, unguided missiles that move straight up at constant speed. Jeep need to drive over silo at a time when no missile is coming out of it. There is no need to jump over it, as long as there is no missile coming out, simply driving over it does not damage jeep. Heli can shoot missiles unless they are directly below or already behind it, then the only option is to avoid. Jeep can shoot backwards after driving over heli to shoot them and help heli.
+* Spinner: Slow heli firing indestructible rockets, all at once, in 8 directions at regular intervals. Very dangerous, therefore typically alone, not in larger squads.
+* Strafer: Heli that flies very low, at a height jeep can jump to. At first it does nothing. WHen reaching ~ middle of screen, it accelerates and starts shooting a dangerous and continuous stream of destructible missiles down at a 45 degrees angle towards jeep, until it leaves screen on left or is destroyed. Priority target, major threat for jeep.
+* Charged missile batterie: ground based turret that has a setup animation, e.g., moving barrel from horizontal to 45 degrees up. When done, it fires a fast volley of indestructible, unguided missiles at heli. Priority target, high threat for heli.
+* Laser-guided FLAK: Similar to charged missile batterie but fires indestructible, fast gatling gun, similar to the one used by players, with spread at heli. Points a targeting laser at heli during setup animation. Priority target, high threat for heli.
