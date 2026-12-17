@@ -157,3 +157,11 @@ Many enemies spawn not alone, but as a squad of identical enemies that follow an
 * Strafer: Heli that flies very low, at a height jeep can jump to. At first it does nothing. WHen reaching ~ middle of screen, it accelerates and starts shooting a dangerous and continuous stream of destructible missiles down at a 45 degrees angle towards jeep, until it leaves screen on left or is destroyed. Priority target, major threat for jeep.
 * Charged missile batterie: ground based turret that has a setup animation, e.g., moving barrel from horizontal to 45 degrees up. When done, it fires a fast volley of indestructible, unguided missiles at heli. Priority target, high threat for heli.
 * Laser-guided FLAK: Similar to charged missile batterie but fires indestructible, fast gatling gun, similar to the one used by players, with spread at heli. Points a targeting laser at heli during setup animation. Priority target, high threat for heli.
+* Air-dropped crash tank: tank-like thing without cannon, dropping from sky into the screen on a parachute. Parachute can be shot, then it drops faster. After hitting ground, it accelerates to the left, the jeep needs to jump over it if not killed in time. Often used in groups. Dangerous to jeep. The heli only needs to take care to not be too much on the right side of screen in the beginning, or he risks being hit by one from above.
+
+
+#### Rarely seen SUb-Bosses and Bosses
+
+* Sub-Boss: Snake Heli: a heli that consists of several parts that fly into screen one by one and are assembled in the air into the heli. shoots indestructible unguided missiles at players. high health.
+* Large Heli Boss: Large heli that shoots both desctructible and indestructible missiles in separate bursts at both players. Flies slowly up and down, and slightly left and right. Especially dangerous for jeep when very low and close to jeep (farthest on left).
+* Large Tank Boss: Large tank that fires both desctructible and indestructible missiles in separate bursts at both players. When damaged enough, upper part with rl gets destroyed, and it speeds to the left out of screen, the jeep has to jump over it. It is not indestructible in that state, but still has so much health that both players need to hit almost every shot (or need special damage like shooting a shield) to kill it. Killing 2nd form is rare.
