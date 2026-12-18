@@ -61,6 +61,7 @@ func _on_menu_action(action_id: String) -> void:
 			_resume()
 		"continue":
 			_continues_left -= 1
+			Sfx.play("continue")
 			_replace_game()
 			_resume()
 		"quit_to_menu":
@@ -72,6 +73,7 @@ func _on_menu_action(action_id: String) -> void:
 
 func _on_game_over() -> void:
 	_state = State.GAME_OVER
+	Sfx.play("game_over")
 	get_tree().paused = true
 	_menu.open_game_over(_continues_left)
 

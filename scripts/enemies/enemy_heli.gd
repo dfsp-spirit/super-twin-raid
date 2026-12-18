@@ -88,6 +88,7 @@ func _try_fire() -> void:
 	missile.global_position = global_position + dir * NOSE_OFFSET
 	missile.rotation = dir.angle()
 	missile.speed = missile_speed
+	Sfx.play("enemy_missile_launch")
 
 
 func _pick_target() -> Node2D:

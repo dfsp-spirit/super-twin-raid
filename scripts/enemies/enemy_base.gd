@@ -64,6 +64,7 @@ func _die(killer: Node = null) -> void:
 		var game := get_tree().get_first_node_in_group("game")
 		if game != null and game.has_method("award_score"):
 			game.award_score(killer, score_value, shared_score)
+	Sfx.play("explosion_small", 0.0, 0.12)
 	var explosion := EXPLOSION_SCENE.instantiate()
 	# Same parent as the enemy, so the local position carries over directly.
 	explosion.position = position

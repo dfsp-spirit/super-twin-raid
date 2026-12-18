@@ -118,6 +118,7 @@ func _die() -> void:
 	_invulnerable = 0.0
 	modulate.a = 1.0
 	lives -= 1
+	Sfx.play("explosion_player")
 	var explosion := EXPLOSION_SCENE.instantiate()
 	get_parent().add_child(explosion)
 	explosion.position = position
@@ -151,19 +152,25 @@ func _clear_enemies_around() -> void:
 
 
 func _damage_touching_enemies() -> void:
+	var hit_any := false
 	for enemy in _shield_aura.get_overlapping_areas():
 		if enemy.has_method("take_hit"):
 			enemy.take_hit(Config.SHIELD_CONTACT_DAMAGE, self)
+			hit_any = true
+	if hit_any:
+		Sfx.play("shield_contact_tick")
 
 
 func grant_power_shot() -> void:
 	has_power_shot = true
+	Sfx.play("power_shot_pickup")
 
 
 func grant_shield() -> void:
 	_shield_time = SHIELD_TIME
 	_shield_bubble.visible = true
 	_shield_tick = 0.0
+	Sfx.play("shield_pickup")
 
 
 func is_invulnerable() -> bool:
@@ -192,6 +199,8 @@ func reset_input() -> void:
 
 
 func _shoot() -> void:
+	Sfx.play("heli_missile")
+	Sfx.play("heli_gun45")
 	_spawn_bullet(Vector2(40, -1), 0.0)
 	if has_power_shot:
 		_spawn_bullet(POWER_SHOT_OFFSET, 0.0)

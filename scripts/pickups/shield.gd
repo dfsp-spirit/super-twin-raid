@@ -59,6 +59,7 @@ func _on_body_entered(body: Node) -> void:
 
 func _detonate() -> void:
 	_spent = true
+	Sfx.play("shield_break")
 	_spawn_flash()
 	var screen_rect := get_viewport().get_visible_rect().grow(24.0)
 	for enemy in get_tree().get_nodes_in_group("enemies"):

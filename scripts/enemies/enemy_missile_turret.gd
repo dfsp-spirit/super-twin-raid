@@ -56,6 +56,7 @@ func _fire() -> void:
 	missile.global_position = _muzzle.global_position
 	missile.rotation = -PI / 2.0
 	missile.target = target
+	Sfx.play("homing_missile_launch")
 
 
 ## Prefers the helicopter whenever one is present; falls back to the jeep.

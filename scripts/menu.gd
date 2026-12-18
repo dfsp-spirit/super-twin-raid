@@ -144,6 +144,7 @@ func _move(dir: int) -> void:
 		return
 	_index = wrapi(_index + dir, 0, items.size())
 	_selection[_page()] = _index
+	Sfx.play("menu_move")
 	_refresh()
 
 
@@ -184,14 +185,18 @@ func _activate_row(row_index: int, page: String) -> void:
 func _activate(item: Dictionary) -> void:
 	match item["type"]:
 		"action":
+			Sfx.play("menu_accept")
 			action_selected.emit(item["id"])
 		"submenu":
+			Sfx.play("menu_accept")
 			_push(item["id"])
 		"back":
+			Sfx.play("menu_back")
 			_pop()
 
 
 func _back_or_close() -> void:
+	Sfx.play("menu_back")
 	if _stack.size() > 1:
 		_pop()
 	else:
