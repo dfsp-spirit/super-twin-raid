@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_attack_heli.gd" id="1_heli"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/homing_missile.tscn" id="2_homing"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(80, 18)
+
+[node name="AttackHeliGuided" type="Area2D"]
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_heli")
+max_hp = 3
+score_value = 35
+kind = "attack_heli_guided"
+speed = -140.0
+guided = true
+fire_interval = 2.0
+missile_speed = 115.0
+missile_scene = ExtResource("2_homing")
+
+[node name="Visual" type="Node2D" parent="."]
+scale = Vector2(-1, 1)
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.4, 0.24, 0.46, 1)
+polygon = PackedVector2Array(-38, -5, -20, -9, 14, -10, 34, -5, 42, 0, 34, 5, 10, 10, -20, 9, -38, 4)
+
+[node name="Stripe" type="Polygon2D" parent="Visual"]
+color = Color(0.95, 0.55, 0.2, 1)
+polygon = PackedVector2Array(-26, -2, 18, -2, 18, 2, -26, 2)
+
+[node name="Cockpit" type="Polygon2D" parent="Visual"]
+color = Color(0.16, 0.1, 0.2, 1)
+polygon = PackedVector2Array(12, -8, 30, -4, 34, 0, 30, 3, 12, 2)
+
+[node name="TailBoom" type="Polygon2D" parent="Visual"]
+color = Color(0.32, 0.18, 0.38, 1)
+polygon = PackedVector2Array(-52, -3, -36, -3, -36, 3, -52, 3)
+
+[node name="TailFin" type="Polygon2D" parent="Visual"]
+color = Color(0.32, 0.18, 0.38, 1)
+polygon = PackedVector2Array(-56, -14, -48, -14, -48, 3, -56, 3)
+
+[node name="Rotor" type="Polygon2D" parent="Visual"]
+color = Color(0.82, 0.76, 0.82, 1)
+polygon = PackedVector2Array(-46, -19.5, 46, -19.5, 46, -16.5, -46, -16.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")

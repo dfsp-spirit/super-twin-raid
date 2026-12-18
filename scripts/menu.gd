@@ -2,6 +2,7 @@ class_name GameMenu
 extends CanvasLayer
 
 signal action_selected(action_id: String)
+signal value_adjusted(item_id: String, direction: int)
 signal closed
 
 const REPEAT_DELAY := 0.25
@@ -80,6 +81,10 @@ func current_page() -> String:
 	return _page()
 
 
+func refresh() -> void:
+	_refresh()
+
+
 func is_at_top() -> bool:
 	return _stack.size() == 1
 
@@ -104,10 +109,36 @@ func _process(delta: float) -> void:
 
 	_handle_direction(delta)
 
+	if _current_item_type() == "value":
+		if Input.is_action_just_pressed("ui_left"):
+			_adjust_current(-1)
+			return
+		if Input.is_action_just_pressed("ui_right"):
+			_adjust_current(1)
+			return
+
 	if Input.is_action_just_pressed("ui_accept"):
 		_activate(_items_for(_page())[_index])
 	elif Input.is_action_just_pressed("ui_cancel"):
 		_back_or_close()
+
+
+func _current_item_type() -> String:
+	var items := _items_for(_page())
+	if _index < 0 or _index >= items.size():
+		return ""
+	return items[_index]["type"]
+
+
+func _adjust_current(direction: int) -> void:
+	var items := _items_for(_page())
+	if _index < 0 or _index >= items.size():
+		return
+	var item: Dictionary = items[_index]
+	if item["type"] != "value":
+		return
+	Sfx.play("menu_move")
+	value_adjusted.emit(item["id"], direction)
 
 
 func _handle_direction(delta: float) -> void:
@@ -185,6 +216,9 @@ func _activate(item: Dictionary) -> void:
 		"submenu":
 			Sfx.play("menu_accept")
 			_push(item["id"])
+		"value":
+			Sfx.play("menu_move")
+			value_adjusted.emit(item["id"], 1)
 		"back":
 			Sfx.play("menu_back")
 			_pop()
@@ -241,17 +275,25 @@ func _items_for(page: String) -> Array:
 			]
 		"controls":
 			return [
-				{"type": "info", "label": "Control setup: coming soon"},
+				{"type": "info", "label": "JEEP KEYBOARD: A/D DRIVE · W OR SPACE JUMP · SHIFT/CTRL (R/F) AIM"},
+				{"type": "info", "label": "<, M OR T FIRE · S AUTO-FIRE"},
+				{"type": "info", "label": "HELI KEYBOARD: ARROWS FLY · RIGHT CTRL FIRE · RIGHT SHIFT AUTO-FIRE"},
+				{"type": "info", "label": "JEEP PAD: STICK/DPAD MOVE · A/LT/DPAD-UP JUMP · LB/RB OR R-STICK AIM"},
+				{"type": "info", "label": "JEEP PAD: RT/X FIRE · Y AUTO-FIRE"},
+				{"type": "info", "label": "HELI PAD: STICK/DPAD FLY · RT/X FIRE · Y AUTO-FIRE"},
+				{"type": "info", "label": "F1/F2 ASSIGN PAD · F3/F4 FORCE KEYBOARD · ESC/START MENU"},
+				{"type": "info", "label": "OUT PLAYER: RELEASE THEN PRESS FIRE TO CONTINUE"},
 				{"type": "back", "label": "Back"},
 			]
 		"game_options":
 			return [
-				{"type": "info", "label": "No options yet"},
+				{"type": "value", "id": "fps_cap", "label": "FPS Cap: %s" % Settings.fps_cap_label()},
+				{"type": "info", "label": "Continue count is fixed so highscores stay comparable."},
 				{"type": "back", "label": "Back"},
 			]
 		"audio":
 			return [
-				{"type": "info", "label": "No audio options yet"},
+				{"type": "value", "id": "sfx_volume", "label": "SFX Volume: %s" % Settings.sfx_volume_label()},
 				{"type": "back", "label": "Back"},
 			]
 		"highscores":
@@ -331,13 +373,20 @@ func _make_row(item: Dictionary, active: bool) -> PanelContainer:
 
 	var label := Label.new()
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", 20)
 	var text: String = item["label"]
 	if item["type"] == "info":
 		label.text = text
+		label.add_theme_font_size_override("font_size", 11)
 		label.add_theme_color_override("font_color", COLOR_INFO)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		panel.custom_minimum_size = Vector2(440, 0)
+	elif item["type"] == "value":
+		label.text = ("> " if active else "   ") + "< " + text + " >"
+		label.add_theme_font_size_override("font_size", 20)
+		label.add_theme_color_override("font_color", COLOR_ACTIVE if active else COLOR_INACTIVE)
 	else:
 		label.text = ("> " if active else "   ") + text
+		label.add_theme_font_size_override("font_size", 20)
 		label.add_theme_color_override("font_color", COLOR_ACTIVE if active else COLOR_INACTIVE)
 	panel.add_child(label)
 	return panel

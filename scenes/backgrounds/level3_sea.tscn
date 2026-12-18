@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[node name="Level3Sea" type="Node2D"]
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Fill" type="ColorRect" parent="Sky"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.55, 0.78, 0.88, 1)
+
+[node name="Waves" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.35, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sea" type="Polygon2D" parent="Waves"]
+color = Color(0.22, 0.48, 0.66, 1)
+polygon = PackedVector2Array(0, 120, 0, 86, 60, 78, 120, 88, 190, 80, 250, 90, 320, 82, 400, 90, 470, 80, 540, 90, 600, 84, 640, 88, 640, 120)
+
+[node name="Crest" type="Polygon2D" parent="Waves"]
+color = Color(0.82, 0.93, 0.96, 0.75)
+polygon = PackedVector2Array(40, 84, 58, 80, 76, 84, 92, 81, 110, 86, 92, 86, 74, 84, 58, 86)
+
+[node name="Crest2" type="Polygon2D" parent="Waves"]
+color = Color(0.82, 0.93, 0.96, 0.65)
+polygon = PackedVector2Array(360, 84, 378, 80, 396, 84, 412, 81, 430, 86, 412, 86, 394, 84, 378, 86)
+
+[node name="Ground" type="Parallax2D" parent="."]
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Fill" type="Polygon2D" parent="Ground"]
+color = Color(0.62, 0.52, 0.36, 1)
+polygon = PackedVector2Array(0, 120, 0, 360, 640, 360, 640, 120)
+
+[node name="Edge" type="Polygon2D" parent="Ground"]
+color = Color(0.78, 0.68, 0.5, 1)
+polygon = PackedVector2Array(0, 120, 0, 126, 640, 126, 640, 120)
+
+[node name="Planks" type="Polygon2D" parent="Ground"]
+color = Color(0.54, 0.44, 0.3, 0.6)
+polygon = PackedVector2Array(0, 138, 640, 138, 640, 141, 0, 141)
+
+[node name="Planks2" type="Polygon2D" parent="Ground"]
+color = Color(0.54, 0.44, 0.3, 0.6)
+polygon = PackedVector2Array(0, 162, 640, 162, 640, 165, 0, 165)
+
+[node name="Planks3" type="Polygon2D" parent="Ground"]
+color = Color(0.54, 0.44, 0.3, 0.6)
+polygon = PackedVector2Array(0, 190, 640, 190, 640, 193, 0, 193)

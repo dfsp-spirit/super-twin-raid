@@ -5,7 +5,7 @@ signal level_completed
 
 const Config := preload("res://scripts/game_config.gd")
 const SCROLL_SPEED := Config.SCROLL_SPEED
-const LEVEL_COUNT := 2
+const LEVEL_COUNT := 3
 const BOTH_OUT_GRACE := 5.0
 const CONTINUE_PROMPT_COLOR := Color(1.0, 0.22, 0.16)
 const JEEP_HUD_COLOR := Color(0.78, 0.9, 0.72, 0.78)
@@ -13,6 +13,7 @@ const HELI_HUD_COLOR := Color(0.78, 0.88, 0.96, 0.78)
 const BACKGROUND_SCENES := [
 	preload("res://scenes/backgrounds/level1_green.tscn"),
 	preload("res://scenes/backgrounds/level2_desert.tscn"),
+	preload("res://scenes/backgrounds/level3_sea.tscn"),
 ]
 
 @onready var _camera: Camera2D = $Camera2D

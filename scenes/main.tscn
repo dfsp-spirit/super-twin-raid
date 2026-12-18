@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
@@ -20,6 +20,12 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/missile_silo.tscn" id="18_missile_silo"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/charged_battery.tscn" id="19_charged_battery"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/flak_turret.tscn" id="20_flak_turret"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/attack_heli_unguided.tscn" id="21_attack_heli_unguided"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/attack_heli_guided.tscn" id="22_attack_heli_guided"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/tank_unguided.tscn" id="23_tank_unguided"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/tank_guided.tscn" id="24_tank_guided"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_spinner.tscn" id="25_spinner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_large_tank.tscn" id="26_boss_tank"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 80)
@@ -70,6 +76,12 @@ crash_tank_scene = ExtResource("17_crash_tank")
 missile_silo_scene = ExtResource("18_missile_silo")
 charged_battery_scene = ExtResource("19_charged_battery")
 flak_turret_scene = ExtResource("20_flak_turret")
+attack_heli_unguided_scene = ExtResource("21_attack_heli_unguided")
+attack_heli_guided_scene = ExtResource("22_attack_heli_guided")
+tank_unguided_scene = ExtResource("23_tank_unguided")
+tank_guided_scene = ExtResource("24_tank_guided")
+spinner_scene = ExtResource("25_spinner")
+tank_boss_scene = ExtResource("26_boss_tank")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

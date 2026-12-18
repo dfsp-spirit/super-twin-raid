@@ -16,6 +16,11 @@ const KILL_ROWS := [
 	["silo_missile", "SILO MISSILE"],
 	["charged_battery", "CHARGED BATTERY"],
 	["flak_turret", "FLAK TURRET"],
+	["attack_heli_unguided", "ATTACK HELI (U)"],
+	["attack_heli_guided", "ATTACK HELI (G)"],
+	["tank_unguided", "TANK (U)"],
+	["tank_guided", "TANK (G)"],
+	["spinner", "SPINNER"],
 	["boss", "BOSS"],
 ]
 const INPUT_BLOCK := 0.35
@@ -101,9 +106,23 @@ func _make_column(title: String, stats: Dictionary, color: Color) -> VBoxContain
 	box.add_child(_row("LIVES LOST", str(int(stats.get("lives_lost", 0)))))
 	box.add_child(_row("BONUS LIVES COLLECTED", str(int(stats.get("bonus_lives_collected", 0)))))
 	var kills: Dictionary = stats.get("kills", {})
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 1)
 	for kill_row in KILL_ROWS:
-		box.add_child(_row(kill_row[1], str(int(kills.get(kill_row[0], 0)))))
+		grid.add_child(_kill_cell(kill_row[1], str(int(kills.get(kill_row[0], 0)))))
+	box.add_child(grid)
 	return box
+
+
+func _kill_cell(label: String, value: String) -> HBoxContainer:
+	var cell := _row(label, value)
+	cell.custom_minimum_size = Vector2(112, 0)
+	for child in cell.get_children():
+		if child is Label:
+			child.add_theme_font_size_override("font_size", 9)
+	return cell
 
 
 func _row(label: String, value: String) -> HBoxContainer:

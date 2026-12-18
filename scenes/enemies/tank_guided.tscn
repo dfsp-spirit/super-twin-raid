@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_tank.gd" id="1_tank"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/homing_missile.tscn" id="2_homing"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(40, 18)
+
+[node name="TankGuided" type="Area2D"]
+scale = Vector2(1.5, 1.5)
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_tank")
+max_hp = 5
+score_value = 45
+kind = "tank_guided"
+guided = true
+fire_interval = 2.0
+missile_speed = 115.0
+missile_scene = ExtResource("2_homing")
+
+[node name="Tracks" type="Polygon2D" parent="."]
+color = Color(0.1, 0.1, 0.1, 1)
+polygon = PackedVector2Array(-24, 12, 24, 12, 24, 4, -24, 4)
+
+[node name="Hull" type="Polygon2D" parent="."]
+color = Color(0.36, 0.32, 0.44, 1)
+polygon = PackedVector2Array(-22, 4, 22, 4, 18, -4, -18, -4)
+
+[node name="Stripe" type="Polygon2D" parent="."]
+color = Color(0.95, 0.55, 0.2, 1)
+polygon = PackedVector2Array(-14, -3, 14, -3, 14, -1, -14, -1)
+
+[node name="TurretPivot" type="Node2D" parent="."]
+position = Vector2(0, -6)
+
+[node name="Turret" type="Polygon2D" parent="TurretPivot"]
+color = Color(0.28, 0.24, 0.36, 1)
+polygon = PackedVector2Array(-10, 2, 10, 2, 8, -6, -8, -6)
+
+[node name="Barrel" type="Polygon2D" parent="TurretPivot"]
+color = Color(0.44, 0.42, 0.48, 1)
+polygon = PackedVector2Array(-30, -2.5, 4, -2.5, 4, 2.5, -30, 2.5)
+
+[node name="Muzzle" type="Marker2D" parent="TurretPivot"]
+position = Vector2(-32, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_body")

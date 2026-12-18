@@ -1,0 +1,55 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_spinner.gd" id="1_spinner"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/enemy_missile.tscn" id="2_rocket"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(92, 22)
+
+[node name="Spinner" type="Area2D"]
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_spinner")
+max_hp = 8
+score_value = 80
+kind = "spinner"
+speed = -90.0
+rocket_scene = ExtResource("2_rocket")
+
+[node name="Visual" type="Node2D" parent="."]
+scale = Vector2(-1, 1)
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.24, 0.2, 0.28, 1)
+polygon = PackedVector2Array(-44, -6, -24, -11, 16, -12, 38, -6, 48, 0, 38, 6, 12, 12, -24, 11, -44, 5)
+
+[node name="Stripe" type="Polygon2D" parent="Visual"]
+color = Color(0.95, 0.25, 0.2, 1)
+polygon = PackedVector2Array(-30, -2, 22, -2, 22, 2, -30, 2)
+
+[node name="Cockpit" type="Polygon2D" parent="Visual"]
+color = Color(0.08, 0.08, 0.1, 1)
+polygon = PackedVector2Array(14, -9, 34, -5, 38, 0, 34, 3, 14, 2)
+
+[node name="TailBoom" type="Polygon2D" parent="Visual"]
+color = Color(0.18, 0.15, 0.22, 1)
+polygon = PackedVector2Array(-60, -3, -42, -3, -42, 3, -60, 3)
+
+[node name="TailFin" type="Polygon2D" parent="Visual"]
+color = Color(0.18, 0.15, 0.22, 1)
+polygon = PackedVector2Array(-64, -16, -55, -16, -55, 3, -64, 3)
+
+[node name="Rotor" type="Polygon2D" parent="Visual"]
+color = Color(0.85, 0.8, 0.7, 1)
+polygon = PackedVector2Array(-52, -22, 52, -22, 52, -18, -52, -18)
+
+[node name="PodTop" type="Polygon2D" parent="Visual"]
+color = Color(0.4, 0.36, 0.32, 1)
+polygon = PackedVector2Array(-18, -20, 14, -20, 14, -14, -18, -14)
+
+[node name="PodBottom" type="Polygon2D" parent="Visual"]
+color = Color(0.4, 0.36, 0.32, 1)
+polygon = PackedVector2Array(-18, 16, 14, 16, 14, 22, -18, 22)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")

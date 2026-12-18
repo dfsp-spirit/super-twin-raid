@@ -4,7 +4,7 @@ enum State { BOOT_MENU, PLAYING, PAUSED, RESULTS }
 
 const GAME_SCENE := preload("res://scenes/main.tscn")
 const Config := preload("res://scripts/game_config.gd")
-const LEVEL_COUNT := 2
+const LEVEL_COUNT := 3
 
 signal exit_requested
 
@@ -18,6 +18,7 @@ var _state := State.BOOT_MENU
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_menu.action_selected.connect(_on_menu_action)
+	_menu.value_adjusted.connect(_on_menu_value_adjusted)
 	_menu.closed.connect(_on_menu_closed)
 	_results.menu_requested.connect(_on_results_menu_requested)
 	_hook_game()
@@ -68,6 +69,15 @@ func _on_menu_action(action_id: String) -> void:
 		"exit_desktop":
 			exit_requested.emit()
 			get_tree().quit()
+
+
+func _on_menu_value_adjusted(item_id: String, direction: int) -> void:
+	match item_id:
+		"sfx_volume":
+			Settings.adjust_sfx_volume(direction)
+		"fps_cap":
+			Settings.adjust_fps_cap(direction)
+	_menu.refresh()
 
 
 func _on_game_over() -> void:

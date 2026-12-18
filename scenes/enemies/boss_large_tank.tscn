@@ -1,0 +1,64 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/boss_large_tank.gd" id="1_boss"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/enemy_missile.tscn" id="2_missile"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/homing_missile.tscn" id="3_homing"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(100, 44)
+
+[node name="BossLargeTank" type="Area2D"]
+scale = Vector2(1.5, 1.5)
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_boss")
+max_hp = 60
+score_value = 500
+shared_score = true
+kind = "boss"
+speed = -160.0
+missile_scene = ExtResource("2_missile")
+homing_scene = ExtResource("3_homing")
+
+[node name="Tracks" type="Polygon2D" parent="."]
+color = Color(0.08, 0.08, 0.09, 1)
+polygon = PackedVector2Array(-52, 14, 52, 14, 46, -2, -46, -2)
+
+[node name="Hull" type="Polygon2D" parent="."]
+color = Color(0.42, 0.36, 0.22, 1)
+polygon = PackedVector2Array(-48, -2, 48, -2, 42, -22, -42, -22)
+
+[node name="Stripe" type="Polygon2D" parent="."]
+color = Color(0.85, 0.68, 0.22, 1)
+polygon = PackedVector2Array(-40, -16, 40, -16, 40, -11, -40, -11)
+
+[node name="Wreck" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.2, 0.18, 0.16, 1)
+polygon = PackedVector2Array(-48, -2, 48, -2, 42, -22, -42, -22)
+
+[node name="UpperPart" type="Node2D" parent="."]
+position = Vector2(0, -22)
+
+[node name="Launcher" type="Polygon2D" parent="UpperPart"]
+color = Color(0.58, 0.2, 0.16, 1)
+polygon = PackedVector2Array(-26, -14, 26, -14, 30, 0, -30, 0)
+
+[node name="Tubes" type="Polygon2D" parent="UpperPart"]
+color = Color(0.3, 0.32, 0.34, 1)
+polygon = PackedVector2Array(-20, -26, 20, -26, 20, -14, -20, -14)
+
+[node name="TubeHoles" type="Polygon2D" parent="UpperPart"]
+color = Color(0.07, 0.07, 0.08, 1)
+polygon = PackedVector2Array(-16, -23, -8, -23, -8, -17, -16, -17)
+
+[node name="TubeHoles2" type="Polygon2D" parent="UpperPart"]
+color = Color(0.07, 0.07, 0.08, 1)
+polygon = PackedVector2Array(8, -23, 16, -23, 16, -17, 8, -17)
+
+[node name="Muzzle" type="Marker2D" parent="UpperPart"]
+position = Vector2(-18, -20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_body")

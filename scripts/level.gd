@@ -13,6 +13,7 @@ signal level_completed
 @export var shield_scene: PackedScene
 @export var extra_life_scene: PackedScene
 @export var boss_scene: PackedScene
+@export var tank_boss_scene: PackedScene
 @export var strafer_scene: PackedScene
 @export var ground_mine_scene: PackedScene
 @export var ground_mine_hard_scene: PackedScene
@@ -22,6 +23,11 @@ signal level_completed
 @export var missile_silo_scene: PackedScene
 @export var charged_battery_scene: PackedScene
 @export var flak_turret_scene: PackedScene
+@export var attack_heli_unguided_scene: PackedScene
+@export var attack_heli_guided_scene: PackedScene
+@export var tank_unguided_scene: PackedScene
+@export var tank_guided_scene: PackedScene
+@export var spinner_scene: PackedScene
 
 const SPAWN_X := 350.0
 const TURRET_Y := 108.0
@@ -31,12 +37,15 @@ const GROUND_MINE_Y := 112.0
 const STRAFER_Y := 36.0
 const CRASH_TANK_SPAWN_X := 660.0
 const CRASH_TANK_SPAWN_Y := -170.0
+const TANK_BOSS_Y := 99.0
 const BOSS_COMPLETION_DELAY := 1.5
 const LEVEL2_LENGTH := 82.0
+const LEVEL3_LENGTH := 90.0
 
 @onready var _enemies: Node2D = $"../Enemies"
 
 var _events: Array[Dictionary] = []
+var _level_number := 0
 var _next_event := 0
 var _elapsed := 0.0
 var _boss_spawned := false
@@ -46,10 +55,13 @@ var _completion_timer := -1.0
 
 ## Called by Main once before physics starts. Level numbers are 0-based.
 func setup(level_number: int) -> void:
+	_level_number = level_number
 	if level_number <= 0:
 		_build_level1_timeline()
-	else:
+	elif level_number == 1:
 		_build_level2_timeline()
+	else:
+		_build_level3_timeline()
 	_events.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return float(a["t"]) < float(b["t"])
 	)
@@ -94,34 +106,54 @@ func _build_level1_timeline() -> void:
 	_add(49.0, _spawn_flak_turret)
 	_add(60.0, _spawn_charged_battery)
 	_add(68.0, _spawn_missile_silo)
+	_add(23.0, _spawn_air_squad.bind(attack_heli_unguided_scene, 2, -100.0, 90.0))
+	_add(35.0, _spawn_ground_squad.bind(tank_unguided_scene, 1, 120.0))
+	_add(42.0, _spawn_spinner)
+	_add(55.0, _spawn_air_squad.bind(attack_heli_guided_scene, 2, -30.0, 90.0))
+	_add(64.0, _spawn_ground_squad.bind(tank_guided_scene, 1, 120.0))
+	_add(71.0, _spawn_spinner)
 
 
 ## Randomized wave order and enemy positions, with fixed pickup placements.
 func _build_level2_timeline() -> void:
+	_build_random_timeline(LEVEL2_LENGTH, 3.5, 6.0, false)
+
+
+func _build_level3_timeline() -> void:
+	_build_random_timeline(LEVEL3_LENGTH, 3.0, 5.0, true)
+
+
+func _build_random_timeline(
+	length: float, interval_min: float, interval_max: float, harder: bool
+) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
+	var min_count := 5 if harder else 4
+	var max_count := 7 if harder else 6
+	var max_ground := 3 if harder else 2
+	var max_air := 3 if harder else 2
 	var t := 3.0
-	while t < LEVEL2_LENGTH - 3.0:
-		match rng.randi_range(0, 7):
+	while t < length - 3.0:
+		match rng.randi_range(0, 10):
 			0:
-				var count := rng.randi_range(4, 6)
+				var count := rng.randi_range(min_count, max_count)
 				var y := rng.randf_range(-130.0, 15.0)
 				var spacing_x := rng.randf_range(48.0, 58.0)
 				var spacing_y := rng.randf_range(-12.0, 12.0)
 				var speed := rng.randf_range(-320.0, -270.0)
 				_add(t, _spawn_heli_squad.bind(count, y, spacing_x, spacing_y, speed))
 			1:
-				var count := rng.randi_range(1, 3)
+				var count := rng.randi_range(1, max_ground)
 				var spacing := rng.randf_range(70.0, 100.0)
 				_add(t, _spawn_turrets.bind(count, spacing))
 			2:
-				var count := rng.randi_range(1, 2)
+				var count := rng.randi_range(1, max_air)
 				var spacing := rng.randf_range(90.0, 130.0)
 				_add(t, _spawn_missile_turrets.bind(count, spacing))
 			3:
 				_add(t, _spawn_strafer)
 			4:
-				var count := rng.randi_range(1, 3)
+				var count := rng.randi_range(1, max_ground)
 				var hard := rng.randf() < 0.4
 				_add(t, _spawn_ground_mines.bind(count, hard, rng.randf_range(70.0, 110.0)))
 				if rng.randf() < 0.4:
@@ -131,9 +163,17 @@ func _build_level2_timeline() -> void:
 				_add(t, _spawn_crash_tank_squad.bind(count))
 			6:
 				_add(t, _spawn_charged_battery)
-			_:
+			7:
 				_add(t, _spawn_flak_turret)
-		t += rng.randf_range(3.5, 6.0)
+			8:
+				var scene: PackedScene = attack_heli_guided_scene if rng.randf() < 0.5 else attack_heli_unguided_scene
+				_add(t, _spawn_air_squad.bind(scene, rng.randi_range(1, max_air), rng.randf_range(-110.0, 0.0), 90.0))
+			9:
+				var scene: PackedScene = tank_guided_scene if rng.randf() < 0.5 else tank_unguided_scene
+				_add(t, _spawn_ground_squad.bind(scene, rng.randi_range(1, max_ground), 120.0))
+			_:
+				_add(t, _spawn_spinner)
+		t += rng.randf_range(interval_min, interval_max)
 	_add(16.0, _spawn_missile_silo)
 	_add(46.0, _spawn_missile_silo)
 	_add(10.0, _spawn_power_shot.bind(false))
@@ -146,7 +186,7 @@ func _build_level2_timeline() -> void:
 	_add(58.0, _spawn_shield.bind(true))
 	_add(66.0, _spawn_power_shot.bind(true))
 	_add(68.0, _spawn_shield.bind(false))
-	_add(LEVEL2_LENGTH, _spawn_boss)
+	_add(length, _spawn_boss)
 
 
 func _add(at_sec: float, fn: Callable) -> void:
@@ -217,8 +257,13 @@ func _spawn_extra_life(for_heli: bool) -> void:
 
 func _spawn_boss() -> void:
 	_boss_spawned = true
-	var boss := boss_scene.instantiate()
-	boss.position = Vector2(SPAWN_X + 120.0, -40.0)
+	var use_tank_boss := _level_number == 1
+	var scene: PackedScene = tank_boss_scene if use_tank_boss else boss_scene
+	var boss := scene.instantiate()
+	if use_tank_boss:
+		boss.position = Vector2(SPAWN_X + 120.0, TANK_BOSS_Y)
+	else:
+		boss.position = Vector2(SPAWN_X + 120.0, -40.0)
 	_enemies.add_child(boss)
 
 
@@ -266,4 +311,24 @@ func _spawn_charged_battery() -> void:
 func _spawn_flak_turret() -> void:
 	var enemy := flak_turret_scene.instantiate()
 	enemy.position = Vector2(SPAWN_X, TURRET_Y)
+	_enemies.add_child(enemy)
+
+
+func _spawn_air_squad(scene: PackedScene, count: int, y: float, spacing_x := 90.0) -> void:
+	for i in count:
+		var enemy := scene.instantiate()
+		enemy.position = Vector2(SPAWN_X + i * spacing_x, y)
+		_enemies.add_child(enemy)
+
+
+func _spawn_ground_squad(scene: PackedScene, count: int, spacing := 120.0) -> void:
+	for i in count:
+		var enemy := scene.instantiate()
+		enemy.position = Vector2(SPAWN_X + i * spacing, TURRET_Y)
+		_enemies.add_child(enemy)
+
+
+func _spawn_spinner() -> void:
+	var enemy := spinner_scene.instantiate()
+	enemy.position = Vector2(SPAWN_X, -60.0)
 	_enemies.add_child(enemy)
