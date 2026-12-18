@@ -6,6 +6,10 @@ signal level_completed
 const Config := preload("res://scripts/game_config.gd")
 const SCROLL_SPEED := Config.SCROLL_SPEED
 const LEVEL_COUNT := 2
+const BOTH_OUT_GRACE := 5.0
+const CONTINUE_PROMPT_COLOR := Color(1.0, 0.22, 0.16)
+const JEEP_HUD_COLOR := Color(0.78, 0.9, 0.72, 0.78)
+const HELI_HUD_COLOR := Color(0.78, 0.88, 0.96, 0.78)
 const BACKGROUND_SCENES := [
 	preload("res://scenes/backgrounds/level1_green.tscn"),
 	preload("res://scenes/backgrounds/level2_desert.tscn"),
@@ -19,6 +23,7 @@ const BACKGROUND_SCENES := [
 @onready var _level: Node2D = $Playfield/Level
 @onready var _jeep_hud: Label = $HUD/JeepHud
 @onready var _heli_hud: Label = $HUD/HeliHud
+@onready var _out_banner: Label = $HUD/OutBanner
 
 ## Run state carried across level transitions. Assigned by the app before
 ## the node enters the tree; an empty dict means a fresh run.
@@ -31,6 +36,13 @@ var _jeep_keyboard_only := false
 var _heli_keyboard_only := false
 var _game_over_sent := false
 var _level_index := 0
+var _continues_left := Config.CONTINUES
+var _continues_used := 0
+var _continue_armed := {"jeep": false, "heli": false}
+var _was_out := {"jeep": false, "heli": false}
+var _out_banner_timer := 0.0
+var _both_out_timer := 0.0
+var _blink_time := 0.0
 
 
 func _ready() -> void:
@@ -47,6 +59,8 @@ func _ready() -> void:
 
 func _apply_run_state() -> void:
 	_level_index = clampi(int(run_state.get("level_index", 0)), 0, LEVEL_COUNT - 1)
+	_continues_left = int(run_state.get("continues_left", Config.CONTINUES))
+	_continues_used = int(run_state.get("continues_used", 0))
 	_apply_player_state(_jeep, run_state.get("jeep", {}))
 	_apply_player_state(_heli, run_state.get("heli", {}))
 
@@ -67,6 +81,8 @@ func _setup_background() -> void:
 func get_run_state() -> Dictionary:
 	return {
 		"level_index": _level_index,
+		"continues_left": _continues_left,
+		"continues_used": _continues_used,
 		"jeep": _capture_player_state(_jeep),
 		"heli": _capture_player_state(_heli),
 	}
@@ -91,7 +107,7 @@ func _physics_process(delta: float) -> void:
 	_playfield.position = _camera.position
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("assign_pad_heli"):
 		_jeep_gets_first_pad = false
 		_heli_keyboard_only = false
@@ -107,10 +123,94 @@ func _process(_delta: float) -> void:
 		_heli_keyboard_only = true
 		_assign_pads()
 
+	_blink_time += delta
+	_handle_continues()
+	_check_out_transitions()
+	_update_out_banner(delta)
 	_update_hud()
-	if not _game_over_sent and _jeep.is_out() and _heli.is_out():
-		_game_over_sent = true
-		game_over.emit()
+	_check_game_over(delta)
+
+
+func _check_out_transitions() -> void:
+	for entry in [["jeep", _jeep], ["heli", _heli]]:
+		var key: String = entry[0]
+		var out_now: bool = entry[1].is_out()
+		if out_now and not _was_out[key]:
+			_out_banner_timer = 2.5
+			Sfx.play("player_out")
+		_was_out[key] = out_now
+
+
+func _update_out_banner(delta: float) -> void:
+	if _out_banner_timer > 0.0:
+		_out_banner_timer -= delta
+	var text := _out_banner_text()
+	if text == "":
+		_out_banner_timer = 0.0
+	if _out_banner_timer <= 0.0 or text == "":
+		_out_banner.visible = false
+		return
+	_out_banner.text = text
+	_out_banner.visible = true
+	_out_banner.modulate.a = 1.0 if int(_blink_time * 5.0) % 2 == 0 else 0.4
+
+
+func _out_banner_text() -> String:
+	var names := PackedStringArray()
+	if _jeep.is_out():
+		names.append("JEEP")
+	if _heli.is_out():
+		names.append("HELI")
+	if names.is_empty():
+		return ""
+	var who := " & ".join(names) + (" IS OUT" if names.size() == 1 else " ARE OUT")
+	if _continues_left > 0:
+		return who + " — PRESS FIRE TO CONTINUE"
+	return who
+
+
+func _check_game_over(delta: float) -> void:
+	if _game_over_sent:
+		return
+	var both_out: bool = _jeep.is_out() and _heli.is_out()
+	if not both_out:
+		_both_out_timer = 0.0
+		return
+	if _continues_left <= 0:
+		_trigger_game_over()
+		return
+	# Give the players a moment to press fire and continue before ending the run.
+	_both_out_timer += delta
+	if _both_out_timer >= BOTH_OUT_GRACE:
+		_trigger_game_over()
+
+
+func _trigger_game_over() -> void:
+	_game_over_sent = true
+	game_over.emit()
+
+
+## Out players may press their fire button to spend a continue and rejoin in
+## place. Auto-fire does not count; the button must be released once first.
+func _handle_continues() -> void:
+	for entry in [["jeep", _jeep], ["heli", _heli]]:
+		var key: String = entry[0]
+		var player = entry[1]
+		if not player.is_out() or _continues_left <= 0:
+			_continue_armed[key] = false
+			continue
+		var fire_held: bool = player.is_fire_held()
+		if not _continue_armed[key]:
+			if not fire_held:
+				_continue_armed[key] = true
+			continue
+		if not fire_held:
+			continue
+		_continue_armed[key] = false
+		_continues_left -= 1
+		_continues_used += 1
+		player.apply_continue()
+		Sfx.play("continue")
 
 
 ## Last hit receives the score; bosses pass `shared` so both players get it.
@@ -132,18 +232,29 @@ func reset_player_input() -> void:
 
 
 func _update_hud() -> void:
-	_jeep_hud.text = _hud_text(_jeep, "JEEP")
-	_heli_hud.text = _hud_text(_heli, "HELI")
+	var blink_on := int(_blink_time * 3.0) % 2 == 0
+	_jeep_hud.text = _hud_text(_jeep, "JEEP", blink_on)
+	_jeep_hud.add_theme_color_override(
+		"font_color", CONTINUE_PROMPT_COLOR if _shows_continue_prompt(_jeep, blink_on) else JEEP_HUD_COLOR
+	)
+	_heli_hud.text = _hud_text(_heli, "HELI", blink_on)
+	_heli_hud.add_theme_color_override(
+		"font_color", CONTINUE_PROMPT_COLOR if _shows_continue_prompt(_heli, blink_on) else HELI_HUD_COLOR
+	)
 
 
-func _hud_text(player, display_name: String) -> String:
+func _shows_continue_prompt(player, blink_on: bool) -> bool:
+	return player.is_out() and _continues_left > 0 and blink_on
+
+
+func _hud_text(player, display_name: String, blink_on: bool) -> String:
 	var parts := PackedStringArray([
 		display_name,
 		"LIVES %d" % player.lives,
 		"SCORE %06d" % player.score,
 	])
 	if player.is_out():
-		parts.append("OUT")
+		parts.append("FIRE TO CONTINUE" if _shows_continue_prompt(player, blink_on) else "OUT")
 	elif not player.is_alive():
 		parts.append("RESPAWN")
 	else:

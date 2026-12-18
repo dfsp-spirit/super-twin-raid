@@ -249,6 +249,17 @@ def continue_sound() -> np.ndarray:
     return normalize(sig, -5.0)
 
 
+def player_out() -> np.ndarray:
+    dur = 0.6
+    u = np.linspace(0.0, 1.0, n_samples(dur))
+    freq = 360.0 * (150.0 / 360.0) ** u
+    tone = square(freq, dur) * 0.4 + saw(freq, dur) * 0.45
+    tone = lowpass(tone, 1600.0)
+    thump = sine(sweep(120.0, 45.0, dur), dur) * 0.6
+    sig = (tone + thump) * env_exp(dur, attack=0.004, decay=0.3)
+    return normalize(sig, -2.0)
+
+
 def extra_life() -> np.ndarray:
     notes = [(523.25, 0.0), (659.25, 0.07), (783.99, 0.14), (1046.5, 0.21)]
     sig = mix(*(place(chime(freq, 0.32, 0.13), at) for freq, at in notes))
@@ -277,6 +288,7 @@ SOUNDS = {
     "menu_accept": menu_accept,
     "menu_back": menu_back,
     "game_over": game_over,
+    "player_out": player_out,
     "extra_life": extra_life,
     "victory": victory,
     "continue": continue_sound,

@@ -229,6 +229,20 @@ func record_kill(kind: String) -> void:
 	kills[kind] = int(kills.get(kind, 0)) + 1
 
 
+## Physical fire input only; never true because of auto-fire.
+func is_fire_held() -> bool:
+	return PadInput.down(pad_device, "jeep_fire", [JOY_BUTTON_X], JOY_AXIS_TRIGGER_RIGHT)
+
+
+## Spend a continue: revives in place with full lives and a reset score.
+func apply_continue() -> void:
+	_out = false
+	lives = Config.START_LIVES
+	score = 0
+	_respawn_left = 0.0
+	_respawn()
+
+
 ## Forget held-button edges so nothing queued while paused fires on resume.
 func reset_input() -> void:
 	_jump_was_down = _jump_down()

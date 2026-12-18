@@ -20,6 +20,7 @@ const VOLUMES := {
 	"menu_accept": -8.0,
 	"menu_back": -8.0,
 	"game_over": -4.0,
+	"player_out": -2.0,
 	"extra_life": -3.0,
 	"victory": -4.0,
 	"continue": -5.0,

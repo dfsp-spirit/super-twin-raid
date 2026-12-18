@@ -1,7 +1,6 @@
 class_name ResultsScreen
 extends CanvasLayer
 
-signal continue_requested
 signal menu_requested
 
 const KILL_ROWS := [
@@ -18,7 +17,6 @@ const INPUT_BLOCK := 0.35
 @onready var _hint: Label = $Layout/Hint
 
 var _active := false
-var _allow_continue := false
 var _input_block := 0.0
 
 
@@ -30,19 +28,13 @@ func show_results(data: Dictionary) -> void:
 	_active = true
 	visible = true
 	_input_block = INPUT_BLOCK
-	_allow_continue = bool(data.get("allow_continue", false))
 	var victory := bool(data.get("victory", false))
 	_title.text = "YOU BEAT THE GAME" if victory else "YOU ARE DEAD"
 	_title.add_theme_color_override(
 		"font_color", Color(1.0, 0.88, 0.4) if victory else Color(0.95, 0.35, 0.3)
 	)
 	_populate(data)
-	if _allow_continue:
-		_hint.text = "ENTER / A: CONTINUE (%d LEFT)      ANY OTHER KEY: MAIN MENU" % int(
-			data.get("continues_left", 0)
-		)
-	else:
-		_hint.text = "PRESS ANY KEY TO RETURN TO MAIN MENU"
+	_hint.text = "PRESS ANY KEY TO RETURN TO MAIN MENU"
 
 
 func hide_results() -> void:
@@ -57,10 +49,6 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _active or _input_block > 0.0:
-		return
-	if _allow_continue and event.is_action_pressed("ui_accept"):
-		get_viewport().set_input_as_handled()
-		continue_requested.emit()
 		return
 	var pressed := false
 	if event is InputEventKey and event.pressed and not event.echo:

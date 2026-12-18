@@ -13,15 +13,12 @@ signal exit_requested
 @onready var _results: ResultsScreen = $Results
 
 var _state := State.BOOT_MENU
-var _continues_left := Config.CONTINUES
-var _continues_used := 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_menu.action_selected.connect(_on_menu_action)
 	_menu.closed.connect(_on_menu_closed)
-	_results.continue_requested.connect(_on_continue_requested)
 	_results.menu_requested.connect(_on_results_menu_requested)
 	_hook_game()
 	_open_menu(false)
@@ -65,8 +62,6 @@ func _on_menu_action(action_id: String) -> void:
 		"resume":
 			_resume()
 		"new_game":
-			_continues_left = Config.CONTINUES
-			_continues_used = 0
 			_resume()
 		"quit_to_menu":
 			_end_run()
@@ -107,27 +102,13 @@ func _show_results(state: Dictionary, victory: bool) -> void:
 		"victory": victory,
 		"jeep": state["jeep"],
 		"heli": state["heli"],
-		"continues_used": _continues_used,
-		"allow_continue": (not victory) and _continues_left > 0,
-		"continues_left": _continues_left,
+		"continues_used": int(state.get("continues_used", 0)),
 	})
 
 
 func _record_highscores(state: Dictionary) -> void:
 	for vehicle in ["jeep", "heli"]:
 		Highscores.add_score(int(state[vehicle]["score"]), vehicle)
-
-
-func _on_continue_requested() -> void:
-	if _continues_left <= 0:
-		return
-	var level_index := int(_game.get_run_state()["level_index"])
-	_continues_left -= 1
-	_continues_used += 1
-	Sfx.play("continue")
-	_results.hide_results()
-	_replace_game(_new_run(level_index))
-	_resume()
 
 
 func _on_results_menu_requested() -> void:
@@ -138,6 +119,8 @@ func _on_results_menu_requested() -> void:
 func _new_run(level_index := 0) -> Dictionary:
 	return {
 		"level_index": level_index,
+		"continues_left": Config.CONTINUES,
+		"continues_used": 0,
 		"jeep": _new_player_run(),
 		"heli": _new_player_run(),
 	}

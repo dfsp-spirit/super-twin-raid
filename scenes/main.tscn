@@ -55,6 +55,19 @@ boss_scene = ExtResource("10_boss")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
+[node name="OutBanner" type="Label" parent="HUD"]
+visible = false
+offset_left = 0.0
+offset_top = 22.0
+offset_right = 640.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 0.25, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "JEEP IS OUT"
+horizontal_alignment = 1
+
 [node name="JeepHud" type="Label" parent="HUD"]
 offset_left = 8.0
 offset_top = 2.0
