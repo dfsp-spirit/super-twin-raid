@@ -18,11 +18,11 @@ const PAGE_TITLES := {
 	"controls": "Controls",
 	"game_options": "Game Options",
 	"audio": "Audio",
-	"game_over": "GAME OVER",
-	"level_complete": "LEVEL COMPLETE",
+	"highscores": "HIGHSCORES",
 }
 
 @onready var _title: Label = $Layout/Title
+@onready var _highscores_box: HBoxContainer = $Layout/Highscores
 @onready var _items_box: VBoxContainer = $Layout/Items
 
 var _stack: Array[String] = []
@@ -33,9 +33,6 @@ var _active := false
 var _input_block := 0.0
 var _repeat_dir := 0
 var _repeat_timer := 0.0
-var _continues_left := 0
-var _jeep_score := 0
-var _heli_score := 0
 
 var _active_style: StyleBoxFlat
 var _inactive_style: StyleBoxEmpty
@@ -62,27 +59,16 @@ func _ready() -> void:
 	visible = false
 
 
-func open(in_game: bool, page := "top", start_index := 0) -> void:
+func open(in_game: bool, page := "top") -> void:
 	_in_game = in_game
 	_stack = [page]
-	_selection = {page: start_index}
-	_index = start_index
+	_selection = {page: 0}
+	_index = 0
 	_active = true
 	_input_block = INPUT_BLOCK
 	_repeat_dir = 0
 	visible = true
 	_refresh()
-
-
-func open_game_over(continues_left: int) -> void:
-	_continues_left = continues_left
-	open(true, "game_over")
-
-
-func open_level_complete(jeep_score: int, heli_score: int) -> void:
-	_jeep_score = jeep_score
-	_heli_score = heli_score
-	open(true, "level_complete", 2)
 
 
 func close() -> void:
@@ -242,6 +228,8 @@ func _items_for(page: String) -> Array:
 			items.append({"type": "submenu", "id": "settings", "label": "Settings"})
 			if _in_game:
 				items.append({"type": "action", "id": "quit_to_menu", "label": "Quit to Main Menu"})
+			else:
+				items.append({"type": "submenu", "id": "highscores", "label": "Highscores"})
 			items.append({"type": "action", "id": "exit_desktop", "label": "Exit to Desktop"})
 			return items
 		"settings":
@@ -266,20 +254,9 @@ func _items_for(page: String) -> Array:
 				{"type": "info", "label": "No audio options yet"},
 				{"type": "back", "label": "Back"},
 			]
-		"game_over":
-			var items := []
-			if _continues_left > 0:
-				items.append({"type": "action", "id": "continue", "label": "Continue (%d left)" % _continues_left})
-			items.append({"type": "action", "id": "quit_to_menu", "label": "Quit to Main Menu"})
-			items.append({"type": "action", "id": "exit_desktop", "label": "Exit to Desktop"})
-			return items
-		"level_complete":
+		"highscores":
 			return [
-				{"type": "info", "label": "JEEP SCORE  %06d" % _jeep_score},
-				{"type": "info", "label": "HELI SCORE  %06d" % _heli_score},
-				{"type": "action", "id": "play_again", "label": "Play Again"},
-				{"type": "action", "id": "quit_to_menu", "label": "Quit to Main Menu"},
-				{"type": "action", "id": "exit_desktop", "label": "Exit to Desktop"},
+				{"type": "back", "label": "Back"},
 			]
 	return []
 
@@ -292,8 +269,53 @@ func _refresh() -> void:
 	_index = clampi(_index, 0, maxi(items.size() - 1, 0))
 	_title.text = PAGE_TITLES.get(_page(), "SUPER TWIN RAID")
 
+	_highscores_box.visible = _page() == "highscores"
+	for child in _highscores_box.get_children():
+		child.free()
+	if _highscores_box.visible:
+		_build_highscores()
+
 	for i in items.size():
 		_items_box.add_child(_make_row(items[i], i == _index))
+
+
+func _build_highscores() -> void:
+	var data := Highscores.load_all()
+	_highscores_box.add_child(
+		_make_scores_column("HELICOPTER", data.get("heli", []), Color(0.78, 0.88, 0.96))
+	)
+	_highscores_box.add_child(
+		_make_scores_column("JEEP", data.get("jeep", []), Color(0.78, 0.9, 0.72))
+	)
+
+
+func _make_scores_column(title: String, entries: Array, color: Color) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 2)
+	var header := Label.new()
+	header.text = title
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.add_theme_font_size_override("font_size", 14)
+	header.add_theme_color_override("font_color", color)
+	box.add_child(header)
+	if entries.is_empty():
+		var empty := Label.new()
+		empty.text = "No scores yet"
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty.add_theme_font_size_override("font_size", 11)
+		empty.add_theme_color_override("font_color", COLOR_INFO)
+		box.add_child(empty)
+		return box
+	for i in entries.size():
+		var entry: Dictionary = entries[i]
+		var row := Label.new()
+		row.text = "%2d.  %06d    %s" % [i + 1, int(entry["score"]), str(entry["date"])]
+		row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_theme_font_size_override("font_size", 11)
+		row.add_theme_color_override("font_color", COLOR_INACTIVE)
+		box.add_child(row)
+	return box
 
 
 func _make_row(item: Dictionary, active: bool) -> PanelContainer:

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[node name="Level2Desert" type="Node2D"]
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Fill" type="ColorRect" parent="Sky"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.93, 0.82, 0.56, 1)
+
+[node name="Dunes" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.35, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="DuneShape" type="Polygon2D" parent="Dunes"]
+color = Color(0.78, 0.62, 0.36, 1)
+polygon = PackedVector2Array(0, 120, 0, 112, 70, 102, 130, 92, 190, 100, 240, 108, 300, 104, 360, 86, 430, 98, 490, 106, 550, 98, 600, 108, 640, 114, 640, 120)
+
+[node name="Ground" type="Parallax2D" parent="."]
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Fill" type="Polygon2D" parent="Ground"]
+color = Color(0.84, 0.7, 0.4, 1)
+polygon = PackedVector2Array(0, 120, 0, 360, 640, 360, 640, 120)
+
+[node name="Edge" type="Polygon2D" parent="Ground"]
+color = Color(0.93, 0.82, 0.52, 1)
+polygon = PackedVector2Array(0, 120, 0, 126, 640, 126, 640, 120)

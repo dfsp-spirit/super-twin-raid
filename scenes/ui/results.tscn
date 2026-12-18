@@ -1,0 +1,45 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/results.gd" id="1_results"]
+
+[node name="Results" type="CanvasLayer"]
+process_mode = 3
+layer = 11
+script = ExtResource("1_results")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 0.94)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -160.0
+offset_right = 260.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Layout"]
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text = "YOU ARE DEAD"
+
+[node name="Body" type="VBoxContainer" parent="Layout"]
+theme_override_constants/separation = 8
+
+[node name="Hint" type="Label" parent="Layout"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+text = "PRESS ANY KEY TO RETURN TO MAIN MENU"

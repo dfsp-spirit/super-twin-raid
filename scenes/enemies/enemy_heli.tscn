@@ -11,6 +11,7 @@ collision_layer = 16
 collision_mask = 6
 script = ExtResource("1_heli")
 score_value = 20
+kind = "crash_heli"
 missile_scene = ExtResource("2_missile")
 
 [node name="Visual" type="Node2D" parent="."]

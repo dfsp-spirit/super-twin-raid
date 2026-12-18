@@ -11,6 +11,7 @@ collision_mask = 6
 script = ExtResource("1_homing")
 max_hp = 1
 score_value = 5
+kind = "guided_missile"
 speed = 120.0
 turn_radius = 60.0
 

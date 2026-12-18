@@ -26,6 +26,9 @@ var pad_device := -1
 var lives := 0
 var score := 0
 var has_power_shot := false
+var lives_lost := 0
+var bonus_lives_collected := 0
+var kills := {}
 
 @onready var _turret: Node2D = $TurretPivot
 @onready var _muzzle: Marker2D = $TurretPivot/MuzzleMarker
@@ -140,6 +143,7 @@ func _die() -> void:
 	_invulnerable = 0.0
 	modulate.a = 1.0
 	lives -= 1
+	lives_lost += 1
 	Sfx.play("explosion_player")
 	var explosion := EXPLOSION_SCENE.instantiate()
 	get_parent().add_child(explosion)
@@ -213,6 +217,16 @@ func is_out() -> bool:
 
 func add_score(points: int) -> void:
 	score += points
+
+
+func add_life() -> void:
+	lives += 1
+	bonus_lives_collected += 1
+	Sfx.play("extra_life")
+
+
+func record_kill(kind: String) -> void:
+	kills[kind] = int(kills.get(kind, 0)) + 1
 
 
 ## Forget held-button edges so nothing queued while paused fires on resume.

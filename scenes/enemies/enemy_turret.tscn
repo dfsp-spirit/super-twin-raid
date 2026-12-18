@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy_turret.gd" id="1_turret"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/enemy_missile.tscn" id="2_missile"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(32, 16)
@@ -12,6 +13,8 @@ collision_mask = 6
 script = ExtResource("1_turret")
 max_hp = 3
 score_value = 15
+kind = "turret"
+missile_scene = ExtResource("2_missile")
 
 [node name="Base" type="Polygon2D" parent="."]
 color = Color(0.36, 0.37, 0.33, 1)
@@ -24,6 +27,9 @@ polygon = PackedVector2Array(-7, -2, 7, -2, 5, -10, -5, -10)
 [node name="Barrel" type="Polygon2D" parent="."]
 color = Color(0.3, 0.31, 0.28, 1)
 polygon = PackedVector2Array(-22, -11, -4, -11, -4, -7, -22, -7)
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(-24, -9)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 1)

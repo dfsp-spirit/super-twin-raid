@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[node name="Level1Green" type="Node2D"]
+
+[node name="Hills" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.35, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="HillShape" type="Polygon2D" parent="Hills"]
+color = Color(0.22, 0.32, 0.27, 1)
+polygon = PackedVector2Array(0, 120, 0, 78, 70, 42, 140, 92, 220, 36, 300, 96, 380, 50, 460, 100, 540, 62, 640, 90, 640, 120)
+
+[node name="Ground" type="Parallax2D" parent="."]
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Fill" type="Polygon2D" parent="Ground"]
+color = Color(0.24, 0.34, 0.16, 1)
+polygon = PackedVector2Array(0, 120, 0, 360, 640, 360, 640, 120)
+
+[node name="Edge" type="Polygon2D" parent="Ground"]
+color = Color(0.4, 0.52, 0.22, 1)
+polygon = PackedVector2Array(0, 120, 0, 126, 640, 126, 640, 120)

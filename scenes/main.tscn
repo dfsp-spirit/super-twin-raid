@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/pickups/shield.tscn" id="8_shield"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_missile_turret.tscn" id="9_missile_turret"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/boss_large_heli.tscn" id="10_boss"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/extra_life.tscn" id="11_extra_life"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 80)
@@ -20,26 +21,7 @@ script = ExtResource("1_main")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 
-[node name="Hills" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.35, 1)
-repeat_size = Vector2(640, 0)
-repeat_times = 3
-
-[node name="HillShape" type="Polygon2D" parent="Hills"]
-color = Color(0.22, 0.32, 0.27, 1)
-polygon = PackedVector2Array(0, 120, 0, 78, 70, 42, 140, 92, 220, 36, 300, 96, 380, 50, 460, 100, 540, 62, 640, 90, 640, 120)
-
-[node name="Ground" type="Parallax2D" parent="."]
-repeat_size = Vector2(640, 0)
-repeat_times = 3
-
-[node name="Fill" type="Polygon2D" parent="Ground"]
-color = Color(0.24, 0.34, 0.16, 1)
-polygon = PackedVector2Array(0, 120, 0, 360, 640, 360, 640, 120)
-
-[node name="Edge" type="Polygon2D" parent="Ground"]
-color = Color(0.4, 0.52, 0.22, 1)
-polygon = PackedVector2Array(0, 120, 0, 126, 640, 126, 640, 120)
+[node name="Background" type="Node2D" parent="."]
 
 [node name="Playfield" type="Node2D" parent="."]
 
@@ -68,6 +50,7 @@ turret_scene = ExtResource("6_turret")
 missile_turret_scene = ExtResource("9_missile_turret")
 power_shot_scene = ExtResource("7_power_shot")
 shield_scene = ExtResource("8_shield")
+extra_life_scene = ExtResource("11_extra_life")
 boss_scene = ExtResource("10_boss")
 
 [node name="HUD" type="CanvasLayer" parent="."]

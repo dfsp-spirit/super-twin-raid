@@ -11,6 +11,7 @@ signal level_completed
 @export var missile_turret_scene: PackedScene
 @export var power_shot_scene: PackedScene
 @export var shield_scene: PackedScene
+@export var extra_life_scene: PackedScene
 @export var boss_scene: PackedScene
 
 const SPAWN_X := 350.0
@@ -18,6 +19,7 @@ const TURRET_Y := 108.0
 const JEEP_PICKUP_Y := 100.0
 const HELI_PICKUP_Y := -40.0
 const BOSS_COMPLETION_DELAY := 1.5
+const LEVEL2_LENGTH := 82.0
 
 @onready var _enemies: Node2D = $"../Enemies"
 
@@ -29,11 +31,18 @@ var _done := false
 var _completion_timer := -1.0
 
 
-func _ready() -> void:
-	_build_timeline()
+## Called by Main once before physics starts. Level numbers are 0-based.
+func setup(level_number: int) -> void:
+	if level_number <= 0:
+		_build_level1_timeline()
+	else:
+		_build_level2_timeline()
+	_events.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["t"]) < float(b["t"])
+	)
 
 
-func _build_timeline() -> void:
+func _build_level1_timeline() -> void:
 	_add(2.5, _spawn_turrets.bind(1))
 	_add(6.0, _spawn_heli_squad.bind(4, -110.0, 55.0, 12.0))
 	_add(11.0, _spawn_power_shot.bind(false))
@@ -46,6 +55,8 @@ func _build_timeline() -> void:
 	_add(40.0, _spawn_power_shot.bind(true))
 	_add(44.0, _spawn_missile_turrets.bind(2, 100.0))
 	_add(48.0, _spawn_heli_squad.bind(6, -120.0, 48.0, 10.0, -320.0))
+	_add(51.0, _spawn_extra_life.bind(false))
+	_add(52.0, _spawn_extra_life.bind(true))
 	_add(54.0, _spawn_shield.bind(false))
 	_add(58.0, _spawn_turrets.bind(2, 90.0))
 	_add(61.0, _spawn_missile_turrets.bind(1))
@@ -55,6 +66,42 @@ func _build_timeline() -> void:
 	_add(74.0, _spawn_shield.bind(false))
 	_add(76.0, _spawn_shield.bind(true))
 	_add(82.0, _spawn_boss)
+
+
+## Randomized wave order and enemy positions, with fixed pickup placements.
+func _build_level2_timeline() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var t := 3.0
+	while t < LEVEL2_LENGTH - 3.0:
+		match rng.randi_range(0, 2):
+			0:
+				var count := rng.randi_range(4, 6)
+				var y := rng.randf_range(-130.0, 15.0)
+				var spacing_x := rng.randf_range(48.0, 58.0)
+				var spacing_y := rng.randf_range(-12.0, 12.0)
+				var speed := rng.randf_range(-320.0, -270.0)
+				_add(t, _spawn_heli_squad.bind(count, y, spacing_x, spacing_y, speed))
+			1:
+				var count := rng.randi_range(1, 3)
+				var spacing := rng.randf_range(70.0, 100.0)
+				_add(t, _spawn_turrets.bind(count, spacing))
+			_:
+				var count := rng.randi_range(1, 2)
+				var spacing := rng.randf_range(90.0, 130.0)
+				_add(t, _spawn_missile_turrets.bind(count, spacing))
+		t += rng.randf_range(3.5, 6.0)
+	_add(10.0, _spawn_power_shot.bind(false))
+	_add(13.0, _spawn_shield.bind(true))
+	_add(24.0, _spawn_extra_life.bind(false))
+	_add(27.0, _spawn_power_shot.bind(true))
+	_add(38.0, _spawn_shield.bind(false))
+	_add(44.0, _spawn_extra_life.bind(true))
+	_add(55.0, _spawn_power_shot.bind(false))
+	_add(58.0, _spawn_shield.bind(true))
+	_add(66.0, _spawn_power_shot.bind(true))
+	_add(68.0, _spawn_shield.bind(false))
+	_add(LEVEL2_LENGTH, _spawn_boss)
 
 
 func _add(at_sec: float, fn: Callable) -> void:
@@ -114,6 +161,13 @@ func _spawn_shield(for_heli: bool) -> void:
 	shield.for_heli = for_heli
 	shield.position = Vector2(SPAWN_X, HELI_PICKUP_Y if for_heli else JEEP_PICKUP_Y)
 	_enemies.add_child(shield)
+
+
+func _spawn_extra_life(for_heli: bool) -> void:
+	var pickup := extra_life_scene.instantiate()
+	pickup.for_heli = for_heli
+	pickup.position = Vector2(SPAWN_X, HELI_PICKUP_Y if for_heli else JEEP_PICKUP_Y)
+	_enemies.add_child(pickup)
 
 
 func _spawn_boss() -> void:

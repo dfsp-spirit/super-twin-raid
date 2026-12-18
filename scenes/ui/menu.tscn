@@ -47,6 +47,11 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 text = "SUPER TWIN RAID"
 
+[node name="Highscores" type="HBoxContainer" parent="Layout"]
+visible = false
+theme_override_constants/separation = 24
+alignment = 1
+
 [node name="Items" type="VBoxContainer" parent="Layout"]
 theme_override_constants/separation = 4
 alignment = 1

@@ -5,8 +5,14 @@ signal level_completed
 
 const Config := preload("res://scripts/game_config.gd")
 const SCROLL_SPEED := Config.SCROLL_SPEED
+const LEVEL_COUNT := 2
+const BACKGROUND_SCENES := [
+	preload("res://scenes/backgrounds/level1_green.tscn"),
+	preload("res://scenes/backgrounds/level2_desert.tscn"),
+]
 
 @onready var _camera: Camera2D = $Camera2D
+@onready var _background: Node2D = $Background
 @onready var _playfield: Node2D = $Playfield
 @onready var _jeep = $Playfield/Jeep
 @onready var _heli = $Playfield/Heli
@@ -14,12 +20,17 @@ const SCROLL_SPEED := Config.SCROLL_SPEED
 @onready var _jeep_hud: Label = $HUD/JeepHud
 @onready var _heli_hud: Label = $HUD/HeliHud
 
+## Run state carried across level transitions. Assigned by the app before
+## the node enters the tree; an empty dict means a fresh run.
+var run_state: Dictionary = {}
+
 ## Whether the first connected pad goes to the jeep (true) or the heli (false).
 var _jeep_gets_first_pad := true
 ## Forced keyboard-only flags; cleared by the matching pad assignment key.
 var _jeep_keyboard_only := false
 var _heli_keyboard_only := false
 var _game_over_sent := false
+var _level_index := 0
 
 
 func _ready() -> void:
@@ -27,16 +38,52 @@ func _ready() -> void:
 	$Playfield/Projectiles.add_to_group("projectile_container")
 	_level.level_completed.connect(_on_level_completed)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	_apply_run_state()
+	_setup_background()
+	_level.setup(_level_index)
 	_assign_pads()
 	_update_hud()
 
 
+func _apply_run_state() -> void:
+	_level_index = clampi(int(run_state.get("level_index", 0)), 0, LEVEL_COUNT - 1)
+	_apply_player_state(_jeep, run_state.get("jeep", {}))
+	_apply_player_state(_heli, run_state.get("heli", {}))
+
+
+func _apply_player_state(player, data: Dictionary) -> void:
+	player.lives = int(data.get("lives", Config.START_LIVES))
+	player.score = int(data.get("score", 0))
+	player.lives_lost = int(data.get("lives_lost", 0))
+	player.bonus_lives_collected = int(data.get("bonus_lives_collected", 0))
+	player.kills = data.get("kills", {}).duplicate(true)
+
+
+func _setup_background() -> void:
+	var scene: PackedScene = BACKGROUND_SCENES[_level_index]
+	_background.add_child(scene.instantiate())
+
+
+func get_run_state() -> Dictionary:
+	return {
+		"level_index": _level_index,
+		"jeep": _capture_player_state(_jeep),
+		"heli": _capture_player_state(_heli),
+	}
+
+
+func _capture_player_state(player) -> Dictionary:
+	return {
+		"lives": player.lives,
+		"score": player.score,
+		"lives_lost": player.lives_lost,
+		"bonus_lives_collected": player.bonus_lives_collected,
+		"kills": player.kills.duplicate(true),
+	}
+
+
 func _on_level_completed() -> void:
 	level_completed.emit()
-
-
-func get_scores() -> Dictionary:
-	return {"jeep": _jeep.score, "heli": _heli.score}
 
 
 func _physics_process(delta: float) -> void:
@@ -67,12 +114,16 @@ func _process(_delta: float) -> void:
 
 
 ## Last hit receives the score; bosses pass `shared` so both players get it.
-func award_score(killer: Node, points: int, shared := false) -> void:
+func award_score(killer: Node, points: int, shared := false, kind := "") -> void:
 	if shared:
 		for player in get_tree().get_nodes_in_group("players"):
 			player.add_score(points)
+			if kind != "":
+				player.record_kill(kind)
 	elif is_instance_valid(killer) and killer.has_method("add_score"):
 		killer.add_score(points)
+		if kind != "" and killer.has_method("record_kill"):
+			killer.record_kill(kind)
 
 
 func reset_player_input() -> void:

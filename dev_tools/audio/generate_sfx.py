@@ -249,6 +249,12 @@ def continue_sound() -> np.ndarray:
     return normalize(sig, -5.0)
 
 
+def extra_life() -> np.ndarray:
+    notes = [(523.25, 0.0), (659.25, 0.07), (783.99, 0.14), (1046.5, 0.21)]
+    sig = mix(*(place(chime(freq, 0.32, 0.13), at) for freq, at in notes))
+    return normalize(sig, -4.0)
+
+
 def victory() -> np.ndarray:
     notes = [(523.25, 0.0), (659.25, 0.09), (783.99, 0.18), (1046.5, 0.27), (783.99, 0.43), (1046.5, 0.53)]
     sig = mix(*(place(chime(freq, 0.38, 0.14), at) for freq, at in notes))
@@ -271,6 +277,7 @@ SOUNDS = {
     "menu_accept": menu_accept,
     "menu_back": menu_back,
     "game_over": game_over,
+    "extra_life": extra_life,
     "victory": victory,
     "continue": continue_sound,
 }

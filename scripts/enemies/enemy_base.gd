@@ -10,6 +10,8 @@ const OFFSCREEN_X := -360.0
 @export var score_value := 10
 ## Bosses set this so both players receive the score for the kill.
 @export var shared_score := false
+## Stat tracking key shown on the results screen.
+@export var kind := "enemy"
 
 var _hp := 0
 var _spent := false
@@ -63,7 +65,7 @@ func _die(killer: Node = null) -> void:
 	if score_value > 0:
 		var game := get_tree().get_first_node_in_group("game")
 		if game != null and game.has_method("award_score"):
-			game.award_score(killer, score_value, shared_score)
+			game.award_score(killer, score_value, shared_score, kind)
 	Sfx.play("explosion_small", 0.0, 0.12)
 	var explosion := EXPLOSION_SCENE.instantiate()
 	# Same parent as the enemy, so the local position carries over directly.

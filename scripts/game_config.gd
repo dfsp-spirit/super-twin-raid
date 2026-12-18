@@ -10,8 +10,8 @@ const GROUND_Y := 120.0
 
 ## Lives per player (each player has their own pool).
 const START_LIVES := 3
-## Shared continue pool for both players.
-const CONTINUES := 3
+## Shared continue pool for both players (fixed; not configurable in the menu).
+const CONTINUES := 2
 
 const RESPAWN_DELAY := 0.9
 const RESPAWN_INVULNERABLE := 3.0
