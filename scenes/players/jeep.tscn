@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/projectiles/bullet.tscn" id="2_bullet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(56, 22)
+size = Vector2(56, 30)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_shield_aura"]
 radius = 34.0
@@ -32,7 +32,7 @@ color = Color(0.08, 0.08, 0.08, 1)
 polygon = PackedVector2Array(14, 8, 26, 8, 26, 18, 14, 18)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 7)
+position = Vector2(0, 3)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="ShieldBubble" type="Polygon2D" parent="."]
