@@ -41,6 +41,7 @@ var _continues_left := Config.CONTINUES
 var _continues_used := 0
 var _continue_armed := {"jeep": false, "heli": false}
 var _was_out := {"jeep": false, "heli": false}
+var _level_start := {}
 var _out_banner_timer := 0.0
 var _both_out_timer := 0.0
 var _blink_time := 0.0
@@ -52,10 +53,52 @@ func _ready() -> void:
 	_level.level_completed.connect(_on_level_completed)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_apply_run_state()
+	_snapshot_level_start()
 	_setup_background()
 	_level.setup(_level_index)
 	_assign_pads()
 	_update_hud()
+
+
+func _snapshot_level_start() -> void:
+	_level_start = {
+		"jeep": _player_snapshot(_jeep),
+		"heli": _player_snapshot(_heli),
+		"continues_used": _continues_used,
+	}
+
+
+func _player_snapshot(player) -> Dictionary:
+	return {
+		"score": player.score,
+		"lives_lost": player.lives_lost,
+		"bonus_lives_collected": player.bonus_lives_collected,
+		"kills": player.kills.duplicate(true),
+	}
+
+
+## Per-player stats earned during the current level (deltas from level start).
+func get_level_stats() -> Dictionary:
+	return {
+		"continues_used": _continues_used - int(_level_start.get("continues_used", 0)),
+		"jeep": _level_player_stats(_jeep, _level_start.get("jeep", {})),
+		"heli": _level_player_stats(_heli, _level_start.get("heli", {})),
+	}
+
+
+func _level_player_stats(player, start: Dictionary) -> Dictionary:
+	var start_kills: Dictionary = start.get("kills", {})
+	var kill_diffs := {}
+	for kind in player.kills:
+		var diff := int(player.kills[kind]) - int(start_kills.get(kind, 0))
+		if diff != 0:
+			kill_diffs[kind] = diff
+	return {
+		"score": player.score - int(start.get("score", 0)),
+		"lives_lost": player.lives_lost - int(start.get("lives_lost", 0)),
+		"bonus_lives_collected": player.bonus_lives_collected - int(start.get("bonus_lives_collected", 0)),
+		"kills": kill_diffs,
+	}
 
 
 func _apply_run_state() -> void:

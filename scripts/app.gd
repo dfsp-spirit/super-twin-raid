@@ -13,6 +13,7 @@ signal exit_requested
 @onready var _results: ResultsScreen = $Results
 
 var _state := State.BOOT_MENU
+var _pending_level_state := {}
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 	_menu.value_adjusted.connect(_on_menu_value_adjusted)
 	_menu.closed.connect(_on_menu_closed)
 	_results.menu_requested.connect(_on_results_menu_requested)
+	_results.level_dismissed.connect(_on_level_dismissed)
 	_hook_game()
 	_open_menu(false)
 
@@ -89,11 +91,37 @@ func _on_game_over() -> void:
 func _on_level_completed() -> void:
 	var state: Dictionary = _game.get_run_state()
 	if int(state["level_index"]) + 1 < LEVEL_COUNT:
-		Sfx.play("victory")
-		call_deferred("_advance_to_next_level", state)
+		_show_level_complete(state)
 	else:
 		_record_highscores(state)
 		_show_results(state, true)
+
+
+func _show_level_complete(state: Dictionary) -> void:
+	var level_index := int(state["level_index"])
+	var stats: Dictionary = _game.get_level_stats()
+	_pending_level_state = state
+	_state = State.RESULTS
+	Sfx.play("victory")
+	get_tree().paused = true
+	_results.show_level_complete({
+		"level_index": level_index,
+		"level_name": Config.LEVEL_NAMES[level_index],
+		"next_level_name": Config.LEVEL_NAMES[level_index + 1],
+		"jeep": stats["jeep"],
+		"heli": stats["heli"],
+		"continues_used": int(stats["continues_used"]),
+		"shared_label": "CONTINUES USED THIS LEVEL",
+	})
+
+
+func _on_level_dismissed() -> void:
+	if _pending_level_state.is_empty():
+		return
+	var state := _pending_level_state
+	_pending_level_state = {}
+	_results.hide_results()
+	_advance_to_next_level(state)
 
 
 func _advance_to_next_level(state: Dictionary) -> void:
@@ -153,6 +181,7 @@ func _end_run() -> void:
 
 
 func _replace_game(run_state: Dictionary = {}) -> void:
+	_pending_level_state = {}
 	remove_child(_game)
 	_game.queue_free()
 	_game = GAME_SCENE.instantiate()

@@ -2,6 +2,7 @@ class_name ResultsScreen
 extends CanvasLayer
 
 signal menu_requested
+signal level_dismissed
 
 const KILL_ROWS := [
 	["crash_heli", "CRASH HELI"],
@@ -26,10 +27,12 @@ const KILL_ROWS := [
 const INPUT_BLOCK := 0.35
 
 @onready var _title: Label = $Layout/Title
+@onready var _subtitle: Label = $Layout/Subtitle
 @onready var _body: VBoxContainer = $Layout/Body
 @onready var _hint: Label = $Layout/Hint
 
 var _active := false
+var _is_level_screen := false
 var _input_block := 0.0
 
 
@@ -39,6 +42,7 @@ func _ready() -> void:
 
 func show_results(data: Dictionary) -> void:
 	_active = true
+	_is_level_screen = false
 	visible = true
 	_input_block = INPUT_BLOCK
 	var victory := bool(data.get("victory", false))
@@ -46,8 +50,23 @@ func show_results(data: Dictionary) -> void:
 	_title.add_theme_color_override(
 		"font_color", Color(1.0, 0.88, 0.4) if victory else Color(0.95, 0.35, 0.3)
 	)
+	_subtitle.visible = false
 	_populate(data)
 	_hint.text = "PRESS ANY KEY TO RETURN TO MAIN MENU"
+
+
+func show_level_complete(data: Dictionary) -> void:
+	_active = true
+	_is_level_screen = true
+	visible = true
+	_input_block = INPUT_BLOCK
+	var level_index := int(data.get("level_index", 0))
+	_title.text = "LEVEL %d COMPLETE" % (level_index + 1)
+	_title.add_theme_color_override("font_color", Color(0.55, 0.95, 0.65))
+	_subtitle.text = str(data.get("level_name", "")).to_upper()
+	_subtitle.visible = true
+	_populate(data)
+	_hint.text = "Now approaching: %s\nPRESS ANY KEY TO CONTINUE" % str(data.get("next_level_name", ""))
 
 
 func hide_results() -> void:
@@ -72,14 +91,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		pressed = true
 	if pressed:
 		get_viewport().set_input_as_handled()
-		menu_requested.emit()
+		if _is_level_screen:
+			level_dismissed.emit()
+		else:
+			menu_requested.emit()
 
 
 func _populate(data: Dictionary) -> void:
 	for child in _body.get_children():
 		child.free()
 	var shared := Label.new()
-	shared.text = "CONTINUES USED  %d" % int(data.get("continues_used", 0))
+	shared.text = "%s  %d" % [
+		str(data.get("shared_label", "CONTINUES USED")),
+		int(data.get("continues_used", 0)),
+	]
 	shared.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	shared.add_theme_font_size_override("font_size", 11)
 	shared.add_theme_color_override("font_color", Color(0.75, 0.8, 0.86, 0.9))

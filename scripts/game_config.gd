@@ -8,6 +8,9 @@ const SCROLL_SPEED := 120.0
 ## Playfield-local y of the ground surface (top of the floor collider).
 const GROUND_Y := 120.0
 
+## Display names for the levels, in order.
+const LEVEL_NAMES := ["Green Hills", "Yellow Desert", "Seascape"]
+
 ## Lives per player (each player has their own pool).
 const START_LIVES := 3
 ## Shared continue pool for both players (fixed; not configurable in the menu).
