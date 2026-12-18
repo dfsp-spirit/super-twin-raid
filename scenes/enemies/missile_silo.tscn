@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/missile_silo.gd" id="1_silo"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/silo_missile.tscn" id="2_missile"]
+
+[node name="MissileSilo" type="Node2D"]
+script = ExtResource("1_silo")
+missile_scene = ExtResource("2_missile")
+
+[node name="Pit" type="Polygon2D" parent="."]
+color = Color(0.08, 0.07, 0.06, 1)
+polygon = PackedVector2Array(-22, 8, 22, 8, 18, 1, -18, 1)
+
+[node name="Rim" type="Polygon2D" parent="."]
+color = Color(0.34, 0.32, 0.28, 1)
+polygon = PackedVector2Array(-27, 8, -22, 3, -18, 1, 18, 1, 22, 3, 27, 8)
+
+[node name="Hatch" type="Polygon2D" parent="."]
+color = Color(0.2, 0.2, 0.22, 1)
+polygon = PackedVector2Array(-13, 1, 13, 1, 10, -3, -10, -3)

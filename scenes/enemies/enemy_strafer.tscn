@@ -1,0 +1,48 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_strafer.gd" id="1_strafer"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/strafer_missile.tscn" id="2_missile"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(88, 18)
+
+[node name="EnemyStrafer" type="Area2D"]
+scale = Vector2(1.15, 1.15)
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_strafer")
+max_hp = 4
+score_value = 40
+kind = "strafer"
+speed = -280.0
+missile_scene = ExtResource("2_missile")
+
+[node name="Visual" type="Node2D" parent="."]
+scale = Vector2(-1, 1)
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.34, 0.3, 0.42, 1)
+polygon = PackedVector2Array(-38, -5, -20, -9, 14, -10, 34, -5, 42, 0, 34, 5, 10, 10, -20, 9, -38, 4)
+
+[node name="Stripe" type="Polygon2D" parent="Visual"]
+color = Color(0.95, 0.78, 0.25, 1)
+polygon = PackedVector2Array(-26, -2, 18, -2, 18, 2, -26, 2)
+
+[node name="Cockpit" type="Polygon2D" parent="Visual"]
+color = Color(0.14, 0.12, 0.18, 1)
+polygon = PackedVector2Array(12, -8, 30, -4, 34, 0, 30, 3, 12, 2)
+
+[node name="TailBoom" type="Polygon2D" parent="Visual"]
+color = Color(0.28, 0.24, 0.35, 1)
+polygon = PackedVector2Array(-52, -3, -36, -3, -36, 3, -52, 3)
+
+[node name="TailFin" type="Polygon2D" parent="Visual"]
+color = Color(0.28, 0.24, 0.35, 1)
+polygon = PackedVector2Array(-56, -14, -48, -14, -48, 3, -56, 3)
+
+[node name="Rotor" type="Polygon2D" parent="Visual"]
+color = Color(0.8, 0.76, 0.68, 1)
+polygon = PackedVector2Array(-46, -19.5, 46, -19.5, 46, -16.5, -46, -16.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")

@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/flak_bullet.gd" id="1_flak_bullet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bullet"]
+size = Vector2(12, 3)
+
+[node name="FlakBullet" type="Area2D"]
+collision_layer = 128
+collision_mask = 6
+monitorable = false
+script = ExtResource("1_flak_bullet")
+speed = 520.0
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(1, 0.85, 0.3, 1)
+polygon = PackedVector2Array(-6, -1.5, 3, -1.5, 6, 0, 3, 1.5, -6, 1.5)
+
+[node name="Nose" type="Polygon2D" parent="."]
+color = Color(0.95, 0.3, 0.15, 1)
+polygon = PackedVector2Array(2, -1, 6, 0, 2, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_bullet")

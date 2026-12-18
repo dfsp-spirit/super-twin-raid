@@ -13,11 +13,24 @@ signal level_completed
 @export var shield_scene: PackedScene
 @export var extra_life_scene: PackedScene
 @export var boss_scene: PackedScene
+@export var strafer_scene: PackedScene
+@export var ground_mine_scene: PackedScene
+@export var ground_mine_hard_scene: PackedScene
+@export var air_mine_scene: PackedScene
+@export var air_mine_hard_scene: PackedScene
+@export var crash_tank_scene: PackedScene
+@export var missile_silo_scene: PackedScene
+@export var charged_battery_scene: PackedScene
+@export var flak_turret_scene: PackedScene
 
 const SPAWN_X := 350.0
 const TURRET_Y := 108.0
 const JEEP_PICKUP_Y := 100.0
 const HELI_PICKUP_Y := -40.0
+const GROUND_MINE_Y := 112.0
+const STRAFER_Y := 36.0
+const CRASH_TANK_SPAWN_X := 660.0
+const CRASH_TANK_SPAWN_Y := -170.0
 const BOSS_COMPLETION_DELAY := 1.5
 const LEVEL2_LENGTH := 82.0
 
@@ -66,6 +79,21 @@ func _build_level1_timeline() -> void:
 	_add(74.0, _spawn_shield.bind(false))
 	_add(76.0, _spawn_shield.bind(true))
 	_add(82.0, _spawn_boss)
+	_add(10.0, _spawn_ground_mines.bind(1, false))
+	_add(20.0, _spawn_ground_mines.bind(2, false, 90.0))
+	_add(26.0, _spawn_air_mines.bind(2, false, -50.0))
+	_add(33.0, _spawn_strafer)
+	_add(46.0, _spawn_ground_mines.bind(1, true))
+	_add(52.0, _spawn_crash_tank_squad.bind(2))
+	_add(63.0, _spawn_strafer)
+	_add(69.0, _spawn_air_mines.bind(1, true, -100.0))
+	_add(73.0, _spawn_ground_mines.bind(2, true, 80.0))
+	_add(15.0, _spawn_flak_turret)
+	_add(29.0, _spawn_charged_battery)
+	_add(38.0, _spawn_missile_silo)
+	_add(49.0, _spawn_flak_turret)
+	_add(60.0, _spawn_charged_battery)
+	_add(68.0, _spawn_missile_silo)
 
 
 ## Randomized wave order and enemy positions, with fixed pickup placements.
@@ -74,7 +102,7 @@ func _build_level2_timeline() -> void:
 	rng.randomize()
 	var t := 3.0
 	while t < LEVEL2_LENGTH - 3.0:
-		match rng.randi_range(0, 2):
+		match rng.randi_range(0, 7):
 			0:
 				var count := rng.randi_range(4, 6)
 				var y := rng.randf_range(-130.0, 15.0)
@@ -86,11 +114,28 @@ func _build_level2_timeline() -> void:
 				var count := rng.randi_range(1, 3)
 				var spacing := rng.randf_range(70.0, 100.0)
 				_add(t, _spawn_turrets.bind(count, spacing))
-			_:
+			2:
 				var count := rng.randi_range(1, 2)
 				var spacing := rng.randf_range(90.0, 130.0)
 				_add(t, _spawn_missile_turrets.bind(count, spacing))
+			3:
+				_add(t, _spawn_strafer)
+			4:
+				var count := rng.randi_range(1, 3)
+				var hard := rng.randf() < 0.4
+				_add(t, _spawn_ground_mines.bind(count, hard, rng.randf_range(70.0, 110.0)))
+				if rng.randf() < 0.4:
+					_add(t + 0.1, _spawn_air_mines.bind(1, rng.randf() < 0.5, rng.randf_range(-120.0, -50.0)))
+			5:
+				var count := rng.randi_range(1, 2)
+				_add(t, _spawn_crash_tank_squad.bind(count))
+			6:
+				_add(t, _spawn_charged_battery)
+			_:
+				_add(t, _spawn_flak_turret)
 		t += rng.randf_range(3.5, 6.0)
+	_add(16.0, _spawn_missile_silo)
+	_add(46.0, _spawn_missile_silo)
 	_add(10.0, _spawn_power_shot.bind(false))
 	_add(13.0, _spawn_shield.bind(true))
 	_add(24.0, _spawn_extra_life.bind(false))
@@ -175,3 +220,50 @@ func _spawn_boss() -> void:
 	var boss := boss_scene.instantiate()
 	boss.position = Vector2(SPAWN_X + 120.0, -40.0)
 	_enemies.add_child(boss)
+
+
+func _spawn_strafer() -> void:
+	var enemy := strafer_scene.instantiate()
+	enemy.position = Vector2(SPAWN_X, STRAFER_Y)
+	_enemies.add_child(enemy)
+
+
+func _spawn_ground_mines(count: int, indestructible: bool, spacing := 80.0) -> void:
+	var scene: PackedScene = ground_mine_hard_scene if indestructible else ground_mine_scene
+	for i in count:
+		var mine := scene.instantiate()
+		mine.position = Vector2(SPAWN_X + i * spacing, GROUND_MINE_Y)
+		_enemies.add_child(mine)
+
+
+func _spawn_air_mines(count: int, indestructible: bool, y := -60.0, spacing := 70.0) -> void:
+	var scene: PackedScene = air_mine_hard_scene if indestructible else air_mine_scene
+	for i in count:
+		var mine := scene.instantiate()
+		mine.position = Vector2(SPAWN_X + i * spacing, y)
+		_enemies.add_child(mine)
+
+
+func _spawn_crash_tank_squad(count: int) -> void:
+	for i in count:
+		var tank := crash_tank_scene.instantiate()
+		tank.position = Vector2(CRASH_TANK_SPAWN_X + i * 70.0, CRASH_TANK_SPAWN_Y)
+		_enemies.add_child(tank)
+
+
+func _spawn_missile_silo() -> void:
+	var silo := missile_silo_scene.instantiate()
+	silo.position = Vector2(SPAWN_X, GROUND_MINE_Y)
+	_enemies.add_child(silo)
+
+
+func _spawn_charged_battery() -> void:
+	var enemy := charged_battery_scene.instantiate()
+	enemy.position = Vector2(SPAWN_X, TURRET_Y)
+	_enemies.add_child(enemy)
+
+
+func _spawn_flak_turret() -> void:
+	var enemy := flak_turret_scene.instantiate()
+	enemy.position = Vector2(SPAWN_X, TURRET_Y)
+	_enemies.add_child(enemy)

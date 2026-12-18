@@ -1,0 +1,49 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/flak_turret.gd" id="1_flak"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/flak_bullet.tscn" id="2_bullet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(32, 16)
+
+[node name="FlakTurret" type="Area2D"]
+scale = Vector2(1.5, 1.5)
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_flak")
+max_hp = 4
+score_value = 45
+kind = "flak_turret"
+bullet_scene = ExtResource("2_bullet")
+
+[node name="Base" type="Polygon2D" parent="."]
+color = Color(0.24, 0.27, 0.26, 1)
+polygon = PackedVector2Array(-18, 8, 18, 8, 14, 0, -14, 0)
+
+[node name="Cab" type="Polygon2D" parent="."]
+color = Color(0.5, 0.2, 0.18, 1)
+polygon = PackedVector2Array(-10, 0, 10, 0, 8, -10, -8, -10)
+
+[node name="BarrelPivot" type="Node2D" parent="."]
+position = Vector2(0, -7)
+
+[node name="Barrel" type="Polygon2D" parent="BarrelPivot"]
+color = Color(0.42, 0.44, 0.42, 1)
+polygon = PackedVector2Array(-26, -2.5, 0, -2.5, 0, 2.5, -26, 2.5)
+
+[node name="BarrelTip" type="Polygon2D" parent="BarrelPivot"]
+color = Color(0.8, 0.25, 0.2, 1)
+polygon = PackedVector2Array(-27, -3, -23, -3, -23, 3, -27, 3)
+
+[node name="Muzzle" type="Marker2D" parent="BarrelPivot"]
+position = Vector2(-28, 0)
+
+[node name="Laser" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(-28, -7, 0, -60)
+width = 1.5
+default_color = Color(1, 0.15, 0.1, 0.65)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_body")

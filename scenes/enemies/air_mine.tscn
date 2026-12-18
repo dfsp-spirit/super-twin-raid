@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mine.gd" id="1_mine"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 11.0
+
+[node name="AirMine" type="Area2D"]
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_mine")
+max_hp = 2
+score_value = 10
+kind = "air_mine"
+
+[node name="Spikes" type="Polygon2D" parent="."]
+color = Color(0.85, 0.45, 0.15, 1)
+polygon = PackedVector2Array(-12, 0, -8, -3, -8, -8, -3, -5, 0, -12, 3, -5, 8, -8, 8, -3, 12, 0, 8, 3, 8, 8, 3, 5, 0, 12, -3, 5, -8, 8, -8, 3)
+
+[node name="Core" type="Polygon2D" parent="."]
+color = Color(0.5, 0.22, 0.12, 1)
+polygon = PackedVector2Array(-8, 0, -5.7, -5.7, 0, -8, 5.7, -5.7, 8, 0, 5.7, 5.7, 0, 8, -5.7, 5.7)
+
+[node name="Light" type="Polygon2D" parent="."]
+color = Color(1, 0.86, 0.3, 1)
+polygon = PackedVector2Array(-3, 0, 0, -3, 3, 0, 0, 3)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")

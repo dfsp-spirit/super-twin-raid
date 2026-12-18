@@ -8,6 +8,14 @@ const KILL_ROWS := [
 	["turret", "TURRET"],
 	["missile_turret", "MISSILE TURRET"],
 	["guided_missile", "GUIDED MISSILE"],
+	["strafer", "STRAFER"],
+	["strafer_missile", "STRAFER MISSILE"],
+	["crash_tank", "CRASH TANK"],
+	["ground_mine", "GROUND MINE"],
+	["air_mine", "AIR MINE"],
+	["silo_missile", "SILO MISSILE"],
+	["charged_battery", "CHARGED BATTERY"],
+	["flak_turret", "FLAK TURRET"],
 	["boss", "BOSS"],
 ]
 const INPUT_BLOCK := 0.35
@@ -68,7 +76,7 @@ func _populate(data: Dictionary) -> void:
 	var shared := Label.new()
 	shared.text = "CONTINUES USED  %d" % int(data.get("continues_used", 0))
 	shared.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	shared.add_theme_font_size_override("font_size", 12)
+	shared.add_theme_font_size_override("font_size", 11)
 	shared.add_theme_color_override("font_color", Color(0.75, 0.8, 0.86, 0.9))
 	_body.add_child(shared)
 	var columns := HBoxContainer.new()
@@ -82,11 +90,11 @@ func _populate(data: Dictionary) -> void:
 func _make_column(title: String, stats: Dictionary, color: Color) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(220, 0)
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 1)
 	var header := Label.new()
 	header.text = title
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 16)
+	header.add_theme_font_size_override("font_size", 14)
 	header.add_theme_color_override("font_color", color)
 	box.add_child(header)
 	box.add_child(_row("SCORE", "%06d" % int(stats.get("score", 0))))
@@ -103,12 +111,12 @@ func _row(label: String, value: String) -> HBoxContainer:
 	var name_label := Label.new()
 	name_label.text = label
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.add_theme_font_size_override("font_size", 11)
+	name_label.add_theme_font_size_override("font_size", 10)
 	name_label.add_theme_color_override("font_color", Color(0.72, 0.77, 0.82, 0.9))
 	var value_label := Label.new()
 	value_label.text = value
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.add_theme_font_size_override("font_size", 11)
+	value_label.add_theme_font_size_override("font_size", 10)
 	value_label.add_theme_color_override("font_color", Color(0.95, 0.95, 0.9))
 	row.add_child(name_label)
 	row.add_child(value_label)

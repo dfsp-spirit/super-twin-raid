@@ -1,0 +1,48 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/charged_battery.gd" id="1_battery"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/enemy_missile.tscn" id="2_missile"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(32, 16)
+
+[node name="ChargedBattery" type="Area2D"]
+scale = Vector2(1.5, 1.5)
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_battery")
+max_hp = 4
+score_value = 40
+kind = "charged_battery"
+missile_scene = ExtResource("2_missile")
+
+[node name="Base" type="Polygon2D" parent="."]
+color = Color(0.26, 0.28, 0.24, 1)
+polygon = PackedVector2Array(-18, 8, 18, 8, 14, 0, -14, 0)
+
+[node name="Cab" type="Polygon2D" parent="."]
+color = Color(0.62, 0.46, 0.16, 1)
+polygon = PackedVector2Array(-10, 0, 10, 0, 8, -10, -8, -10)
+
+[node name="ChargeGlow" type="Polygon2D" parent="."]
+visible = false
+color = Color(1, 0.85, 0.3, 0.85)
+polygon = PackedVector2Array(-8, -14, 8, -14, 12, -8, 8, -2, -8, -2, -12, -8)
+
+[node name="BarrelPivot" type="Node2D" parent="."]
+position = Vector2(0, -7)
+
+[node name="Barrel" type="Polygon2D" parent="BarrelPivot"]
+color = Color(0.4, 0.42, 0.38, 1)
+polygon = PackedVector2Array(-28, -3, 0, -3, 0, 3, -28, 3)
+
+[node name="BarrelTip" type="Polygon2D" parent="BarrelPivot"]
+color = Color(0.8, 0.3, 0.15, 1)
+polygon = PackedVector2Array(-29, -3.5, -25, -3.5, -25, 3.5, -29, 3.5)
+
+[node name="Muzzle" type="Marker2D" parent="BarrelPivot"]
+position = Vector2(-30, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_body")

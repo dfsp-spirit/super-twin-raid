@@ -1,0 +1,57 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/crash_tank.gd" id="1_tank"]
+[ext_resource type="Script" path="res://scripts/enemies/parachute.gd" id="2_parachute"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(48, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chute"]
+size = Vector2(40, 16)
+
+[node name="CrashTank" type="Area2D"]
+collision_layer = 16
+collision_mask = 6
+script = ExtResource("1_tank")
+max_hp = 5
+score_value = 30
+kind = "crash_tank"
+speed = 0.0
+
+[node name="Parachute" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitorable = false
+script = ExtResource("2_parachute")
+
+[node name="Canopy" type="Polygon2D" parent="Parachute"]
+color = Color(0.88, 0.84, 0.7, 1)
+polygon = PackedVector2Array(-22, -28, -14, -42, 0, -47, 14, -42, 22, -28, 14, -22, -14, -22)
+
+[node name="Rib1" type="Polygon2D" parent="Parachute"]
+color = Color(0.7, 0.66, 0.54, 1)
+polygon = PackedVector2Array(-7, -43, -4, -43, -3, -23, -6, -23)
+
+[node name="Rib2" type="Polygon2D" parent="Parachute"]
+color = Color(0.7, 0.66, 0.54, 1)
+polygon = PackedVector2Array(3, -43, 6, -43, 4, -43, 1, -23, -2, -23)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Parachute"]
+position = Vector2(0, -33)
+shape = SubResource("RectangleShape2D_chute")
+
+[node name="Tracks" type="Polygon2D" parent="."]
+color = Color(0.1, 0.1, 0.1, 1)
+polygon = PackedVector2Array(-26, 4, 26, 4, 24, 13, -24, 13)
+
+[node name="Hull" type="Polygon2D" parent="."]
+color = Color(0.46, 0.32, 0.22, 1)
+polygon = PackedVector2Array(-24, 4, 24, 4, 20, -5, -20, -5)
+
+[node name="Stripe" type="Polygon2D" parent="."]
+color = Color(0.75, 0.2, 0.14, 1)
+polygon = PackedVector2Array(-18, -2, 18, -2, 18, 2, -18, 2)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_body")

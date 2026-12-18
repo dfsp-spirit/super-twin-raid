@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
@@ -11,6 +11,15 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_missile_turret.tscn" id="9_missile_turret"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/boss_large_heli.tscn" id="10_boss"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/extra_life.tscn" id="11_extra_life"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_strafer.tscn" id="12_strafer"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_mine.tscn" id="13_ground_mine"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_mine_indestructible.tscn" id="14_ground_mine_hard"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/air_mine.tscn" id="15_air_mine"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/air_mine_indestructible.tscn" id="16_air_mine_hard"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/crash_tank.tscn" id="17_crash_tank"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/missile_silo.tscn" id="18_missile_silo"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/charged_battery.tscn" id="19_charged_battery"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/flak_turret.tscn" id="20_flak_turret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 80)
@@ -52,6 +61,15 @@ power_shot_scene = ExtResource("7_power_shot")
 shield_scene = ExtResource("8_shield")
 extra_life_scene = ExtResource("11_extra_life")
 boss_scene = ExtResource("10_boss")
+strafer_scene = ExtResource("12_strafer")
+ground_mine_scene = ExtResource("13_ground_mine")
+ground_mine_hard_scene = ExtResource("14_ground_mine_hard")
+air_mine_scene = ExtResource("15_air_mine")
+air_mine_hard_scene = ExtResource("16_air_mine_hard")
+crash_tank_scene = ExtResource("17_crash_tank")
+missile_silo_scene = ExtResource("18_missile_silo")
+charged_battery_scene = ExtResource("19_charged_battery")
+flak_turret_scene = ExtResource("20_flak_turret")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
