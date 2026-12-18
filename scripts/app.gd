@@ -1,8 +1,9 @@
 extends Node
 
-enum State { BOOT_MENU, PLAYING, PAUSED }
+enum State { BOOT_MENU, PLAYING, PAUSED, GAME_OVER }
 
 const GAME_SCENE := preload("res://scenes/main.tscn")
+const Config := preload("res://scripts/game_config.gd")
 
 signal exit_requested
 
@@ -10,13 +11,20 @@ signal exit_requested
 @onready var _menu = $Menu
 
 var _state := State.BOOT_MENU
+var _continues_left := Config.CONTINUES
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_menu.action_selected.connect(_on_menu_action)
 	_menu.closed.connect(_on_menu_closed)
+	_hook_game()
 	_open_menu(false)
+
+
+func _hook_game() -> void:
+	if _game.has_signal("game_over"):
+		_game.game_over.connect(_on_game_over)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -46,7 +54,14 @@ func _resume() -> void:
 
 func _on_menu_action(action_id: String) -> void:
 	match action_id:
-		"resume", "new_game":
+		"resume":
+			_resume()
+		"new_game":
+			_continues_left = Config.CONTINUES
+			_resume()
+		"continue":
+			_continues_left -= 1
+			_replace_game()
 			_resume()
 		"quit_to_menu":
 			_end_run()
@@ -55,15 +70,26 @@ func _on_menu_action(action_id: String) -> void:
 			get_tree().quit()
 
 
+func _on_game_over() -> void:
+	_state = State.GAME_OVER
+	get_tree().paused = true
+	_menu.open_game_over(_continues_left)
+
+
 ## Discard the current run and go back to the boot menu with a fresh world.
 func _end_run() -> void:
+	_replace_game()
+	_open_menu(false)
+
+
+func _replace_game() -> void:
 	remove_child(_game)
 	_game.queue_free()
 	_game = GAME_SCENE.instantiate()
 	_game.name = "Game"
 	add_child(_game)
 	move_child(_game, 0)
-	_open_menu(false)
+	_hook_game()
 
 
 func _on_menu_closed() -> void:

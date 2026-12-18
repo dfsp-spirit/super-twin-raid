@@ -102,7 +102,7 @@ func _pick_target() -> Node2D:
 
 func _player_in_group(group_name: String) -> Node2D:
 	for player in get_tree().get_nodes_in_group(group_name):
-		if is_instance_valid(player) and player.is_inside_tree() and not player.is_queued_for_deletion():
+		if is_instance_valid(player) and player.is_inside_tree() and not player.is_queued_for_deletion() and player.is_alive():
 			return player
 	return null
 

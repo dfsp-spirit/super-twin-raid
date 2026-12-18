@@ -18,6 +18,7 @@ const PAGE_TITLES := {
 	"controls": "Controls",
 	"game_options": "Game Options",
 	"audio": "Audio",
+	"game_over": "GAME OVER",
 }
 
 @onready var _title: Label = $Layout/Title
@@ -31,6 +32,7 @@ var _active := false
 var _input_block := 0.0
 var _repeat_dir := 0
 var _repeat_timer := 0.0
+var _continues_left := 0
 
 var _active_style: StyleBoxFlat
 var _inactive_style: StyleBoxEmpty
@@ -57,16 +59,21 @@ func _ready() -> void:
 	visible = false
 
 
-func open(in_game: bool) -> void:
+func open(in_game: bool, page := "top") -> void:
 	_in_game = in_game
-	_stack = ["top"]
-	_selection = {"top": 0}
+	_stack = [page]
+	_selection = {page: 0}
 	_index = 0
 	_active = true
 	_input_block = INPUT_BLOCK
 	_repeat_dir = 0
 	visible = true
 	_refresh()
+
+
+func open_game_over(continues_left: int) -> void:
+	_continues_left = continues_left
+	open(true, "game_over")
 
 
 func close() -> void:
@@ -245,6 +252,13 @@ func _items_for(page: String) -> Array:
 				{"type": "info", "label": "No audio options yet"},
 				{"type": "back", "label": "Back"},
 			]
+		"game_over":
+			var items := []
+			if _continues_left > 0:
+				items.append({"type": "action", "id": "continue", "label": "Continue (%d left)" % _continues_left})
+			items.append({"type": "action", "id": "quit_to_menu", "label": "Quit to Main Menu"})
+			items.append({"type": "action", "id": "exit_desktop", "label": "Exit to Desktop"})
+			return items
 	return []
 
 

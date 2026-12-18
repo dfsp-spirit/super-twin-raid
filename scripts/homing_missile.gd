@@ -14,6 +14,12 @@ func _ready() -> void:
 	add_to_group("homing_missiles")
 
 
+func _on_body_entered(body: Node) -> void:
+	if body.has_method("hit"):
+		body.hit()
+	_die()
+
+
 func _physics_process(delta: float) -> void:
 	_steer(delta)
 	position += Vector2.RIGHT.rotated(rotation) * speed * delta
@@ -22,7 +28,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _steer(delta: float) -> void:
-	if not is_instance_valid(target) or not target.is_inside_tree():
+	if not is_instance_valid(target) or not target.is_inside_tree() or not target.is_alive():
 		target = null
 		return
 	var to_target := target.global_position - global_position

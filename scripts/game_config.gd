@@ -4,3 +4,18 @@ extends RefCounted
 ## should stay fixed relative to the ground drifts left at this speed in
 ## playfield (screen) coordinates.
 const SCROLL_SPEED := 120.0
+
+## Lives per player (each player has their own pool).
+const START_LIVES := 3
+## Shared continue pool for both players.
+const CONTINUES := 3
+
+const RESPAWN_DELAY := 0.9
+const RESPAWN_INVULNERABLE := 3.0
+## Respawn clears basic enemies in this radius around the death position.
+const RESPAWN_BLAST_RADIUS := 110.0
+const RESPAWN_BLAST_DAMAGE := 3
+
+## An active shield damages touching enemies in this interval.
+const SHIELD_CONTACT_INTERVAL := 0.2
+const SHIELD_CONTACT_DAMAGE := 2

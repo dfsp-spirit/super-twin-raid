@@ -1,6 +1,7 @@
 extends Area2D
 
 var speed := 900.0
+var source: Node = null
 
 var _spent := false
 
@@ -20,5 +21,5 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	_spent = true
 	if area.has_method("take_hit"):
-		area.take_hit(1)
+		area.take_hit(1, source)
 	queue_free()

@@ -2,6 +2,8 @@ class_name Jeep
 extends CharacterBody2D
 
 const PadInput := preload("res://scripts/pad_input.gd")
+const Config := preload("res://scripts/game_config.gd")
+const EXPLOSION_SCENE := preload("res://scenes/effects/explosion.tscn")
 
 const SPEED := 260.0
 const ACCELERATION := 2000.0
@@ -13,7 +15,6 @@ const FIRE_COOLDOWN := 0.12
 const BULLET_SPEED := 900.0
 const POWER_SHOT_SPREAD_DEG := 6.0
 const SHIELD_TIME := 8.0
-const INVULNERABLE_TIME := 1.0
 const MIN_X := -290.0
 const MAX_X := 290.0
 
@@ -21,26 +22,43 @@ const MAX_X := 290.0
 
 ## Gamepad device id, or -1 for keyboard only.
 var pad_device := -1
+var lives := 0
+var score := 0
+var has_power_shot := false
 
 @onready var _turret: Node2D = $TurretPivot
 @onready var _muzzle: Marker2D = $TurretPivot/MuzzleMarker
 @onready var _shield_bubble: Polygon2D = $ShieldBubble
+@onready var _shield_aura: Area2D = $ShieldAura
 @onready var _projectiles: Node2D = get_parent().get_node("Projectiles")
 
+var _alive := true
+var _out := false
+var _base_collision_layer := 0
 var _fire_timer := 0.0
 var _autofire := false
 var _jump_was_down := false
 var _autofire_was_down := false
 var _invulnerable := 0.0
-var has_power_shot := false
 var _shield_time := 0.0
+var _shield_tick := 0.0
+var _respawn_left := 0.0
 
 
 func _ready() -> void:
+	_base_collision_layer = collision_layer
+	lives = Config.START_LIVES
 	add_to_group("player_jeep")
+	add_to_group("players")
 
 
 func _physics_process(delta: float) -> void:
+	if not _alive:
+		if not _out:
+			_respawn_left -= delta
+			if _respawn_left <= 0.0:
+				_respawn()
+		return
 	var direction := PadInput.axis(
 		pad_device, "jeep_left", "jeep_right",
 		JOY_AXIS_LEFT_X, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT
@@ -86,8 +104,16 @@ func _physics_process(delta: float) -> void:
 		_fire_timer = FIRE_COOLDOWN
 		_shoot()
 
+	if has_shield():
+		_shield_tick -= delta
+		if _shield_tick <= 0.0:
+			_shield_tick = Config.SHIELD_CONTACT_INTERVAL
+			_damage_touching_enemies()
+
 
 func _process(delta: float) -> void:
+	if not _alive:
+		return
 	if _shield_time > 0.0:
 		_shield_time = maxf(_shield_time - delta, 0.0)
 		_shield_bubble.visible = _shield_time > 0.0
@@ -98,12 +124,57 @@ func _process(delta: float) -> void:
 			modulate.a = 1.0
 
 
-## Called by enemies on contact. Placeholder until lives/respawn exist.
+## Called by enemies and enemy projectiles on contact.
 func hit() -> void:
-	if is_invulnerable():
+	if not _alive or is_invulnerable():
 		return
-	_invulnerable = INVULNERABLE_TIME
+	_die()
+
+
+func _die() -> void:
+	_alive = false
 	has_power_shot = false
+	_shield_time = 0.0
+	_shield_bubble.visible = false
+	_invulnerable = 0.0
+	modulate.a = 1.0
+	lives -= 1
+	var explosion := EXPLOSION_SCENE.instantiate()
+	get_parent().add_child(explosion)
+	explosion.position = position
+	collision_layer = 0
+	visible = false
+	velocity = Vector2.ZERO
+	_autofire = false
+	if lives <= 0:
+		_out = true
+	else:
+		_respawn_left = Config.RESPAWN_DELAY
+
+
+func _respawn() -> void:
+	_alive = true
+	visible = true
+	collision_layer = _base_collision_layer
+	_invulnerable = Config.RESPAWN_INVULNERABLE
+	velocity = Vector2.ZERO
+	reset_input()
+	_clear_enemies_around()
+
+
+func _clear_enemies_around() -> void:
+	var radius_sq := Config.RESPAWN_BLAST_RADIUS * Config.RESPAWN_BLAST_RADIUS
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+			continue
+		if enemy.global_position.distance_squared_to(global_position) <= radius_sq and enemy.has_method("take_hit"):
+			enemy.take_hit(Config.RESPAWN_BLAST_DAMAGE, self)
+
+
+func _damage_touching_enemies() -> void:
+	for enemy in _shield_aura.get_overlapping_areas():
+		if enemy.has_method("take_hit"):
+			enemy.take_hit(Config.SHIELD_CONTACT_DAMAGE, self)
 
 
 func grant_power_shot() -> void:
@@ -113,6 +184,7 @@ func grant_power_shot() -> void:
 func grant_shield() -> void:
 	_shield_time = SHIELD_TIME
 	_shield_bubble.visible = true
+	_shield_tick = 0.0
 
 
 func is_invulnerable() -> bool:
@@ -121,6 +193,18 @@ func is_invulnerable() -> bool:
 
 func has_shield() -> bool:
 	return _shield_time > 0.0
+
+
+func is_alive() -> bool:
+	return _alive
+
+
+func is_out() -> bool:
+	return _out
+
+
+func add_score(points: int) -> void:
+	score += points
 
 
 ## Forget held-button edges so nothing queued while paused fires on resume.
@@ -148,3 +232,4 @@ func _spawn_bullet(angle_offset: float) -> void:
 	bullet.global_position = _muzzle.global_position
 	bullet.rotation = _turret.global_rotation + angle_offset
 	bullet.speed = BULLET_SPEED
+	bullet.source = self

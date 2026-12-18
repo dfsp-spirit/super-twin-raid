@@ -1,10 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/jeep.gd" id="1_jeep"]
 [ext_resource type="PackedScene" path="res://scenes/projectiles/bullet.tscn" id="2_bullet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(56, 22)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_shield_aura"]
+radius = 34.0
 
 [node name="Jeep" type="CharacterBody2D"]
 collision_layer = 2
@@ -36,6 +39,14 @@ shape = SubResource("RectangleShape2D_body")
 visible = false
 color = Color(0.7, 0.88, 1, 0.35)
 polygon = PackedVector2Array(30.0, 4.0, 28.5, 13.3, 24.3, 21.6, 17.6, 28.3, 9.3, 32.5, 0.0, 34.0, -9.3, 32.5, -17.6, 28.3, -24.3, 21.6, -28.5, 13.3, -30.0, 4.0, -28.5, -5.3, -24.3, -13.6, -17.6, -20.3, -9.3, -24.5, -0.0, -26.0, 9.3, -24.5, 17.6, -20.3, 24.3, -13.6, 28.5, -5.3)
+
+[node name="ShieldAura" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 16
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShieldAura"]
+shape = SubResource("CircleShape2D_shield_aura")
 
 [node name="TurretPivot" type="Node2D" parent="."]
 position = Vector2(-10, -2)

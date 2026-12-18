@@ -7,6 +7,9 @@ const OFFSCREEN_X := -360.0
 ## Screen-space velocity. Stays in playfield/screen coordinates: 0 hangs still
 ## on screen, negative approaches, positive drifts back.
 @export var speed := -280.0
+@export var score_value := 10
+## Bosses set this so both players receive the score for the kill.
+@export var shared_score := false
 
 var _hp := 0
 var _spent := false
@@ -26,31 +29,41 @@ func _physics_process(delta: float) -> void:
 		modulate = Color(2.5, 2.5, 2.5) if _flash > 0.0 else Color.WHITE
 	if position.x < OFFSCREEN_X:
 		queue_free()
+		return
+	if _spent:
+		return
+	# body_entered only fires once, so keep checking while overlapping.
+	for body in get_overlapping_bodies():
+		if body.has_method("hit"):
+			body.hit()
 
 
 func get_hp() -> int:
 	return _hp
 
 
-func take_hit(damage: int) -> void:
+func take_hit(damage: int, source: Node = null) -> void:
 	if _spent:
 		return
 	_hp -= damage
 	_flash = 0.08
 	if _hp <= 0:
-		_die()
+		_die(source)
 
 
 func _on_body_entered(body: Node) -> void:
 	if body.has_method("hit"):
 		body.hit()
-	_die()
 
 
-func _die() -> void:
+func _die(killer: Node = null) -> void:
 	if _spent:
 		return
 	_spent = true
+	if score_value > 0:
+		var game := get_tree().get_first_node_in_group("game")
+		if game != null and game.has_method("award_score"):
+			game.award_score(killer, score_value, shared_score)
 	var explosion := EXPLOSION_SCENE.instantiate()
 	# Same parent as the enemy, so the local position carries over directly.
 	explosion.position = position
