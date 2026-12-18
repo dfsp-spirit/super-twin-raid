@@ -22,6 +22,8 @@ const KILL_ROWS := [
 	["tank_unguided", "TANK (U)"],
 	["tank_guided", "TANK (G)"],
 	["spinner", "SPINNER"],
+	["attack_jet", "ATTACK JET"],
+	["snake_heli", "SNAKE HELI"],
 	["boss", "BOSS"],
 ]
 const INPUT_BLOCK := 0.35

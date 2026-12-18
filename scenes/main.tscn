@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/tank_guided.tscn" id="24_tank_guided"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_spinner.tscn" id="25_spinner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/boss_large_tank.tscn" id="26_boss_tank"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/attack_jet.tscn" id="27_attack_jet"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/snake_heli.tscn" id="28_snake_heli"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 80)
@@ -82,6 +84,8 @@ tank_unguided_scene = ExtResource("23_tank_unguided")
 tank_guided_scene = ExtResource("24_tank_guided")
 spinner_scene = ExtResource("25_spinner")
 tank_boss_scene = ExtResource("26_boss_tank")
+attack_jet_scene = ExtResource("27_attack_jet")
+snake_heli_scene = ExtResource("28_snake_heli")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

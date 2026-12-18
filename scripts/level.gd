@@ -28,6 +28,8 @@ signal level_completed
 @export var tank_unguided_scene: PackedScene
 @export var tank_guided_scene: PackedScene
 @export var spinner_scene: PackedScene
+@export var attack_jet_scene: PackedScene
+@export var snake_heli_scene: PackedScene
 
 const SPAWN_X := 350.0
 const TURRET_Y := 108.0
@@ -121,6 +123,7 @@ func _build_level2_timeline() -> void:
 
 func _build_level3_timeline() -> void:
 	_build_random_timeline(LEVEL3_LENGTH, 3.0, 5.0, true)
+	_add(40.0, _spawn_snake_heli)
 
 
 func _build_random_timeline(
@@ -133,8 +136,9 @@ func _build_random_timeline(
 	var max_ground := 3 if harder else 2
 	var max_air := 3 if harder else 2
 	var t := 3.0
+	var max_branch := 11 if harder else 10
 	while t < length - 3.0:
-		match rng.randi_range(0, 10):
+		match rng.randi_range(0, max_branch):
 			0:
 				var count := rng.randi_range(min_count, max_count)
 				var y := rng.randf_range(-130.0, 15.0)
@@ -171,8 +175,12 @@ func _build_random_timeline(
 			9:
 				var scene: PackedScene = tank_guided_scene if rng.randf() < 0.5 else tank_unguided_scene
 				_add(t, _spawn_ground_squad.bind(scene, rng.randi_range(1, max_ground), 120.0))
-			_:
+			10:
 				_add(t, _spawn_spinner)
+			_:
+				var count := rng.randi_range(4, 6)
+				var y := rng.randf_range(-120.0, 10.0)
+				_add(t, _spawn_air_squad.bind(attack_jet_scene, count, y, 58.0))
 		t += rng.randf_range(interval_min, interval_max)
 	_add(16.0, _spawn_missile_silo)
 	_add(46.0, _spawn_missile_silo)
@@ -331,4 +339,10 @@ func _spawn_ground_squad(scene: PackedScene, count: int, spacing := 120.0) -> vo
 func _spawn_spinner() -> void:
 	var enemy := spinner_scene.instantiate()
 	enemy.position = Vector2(SPAWN_X, -60.0)
+	_enemies.add_child(enemy)
+
+
+func _spawn_snake_heli() -> void:
+	var enemy := snake_heli_scene.instantiate()
+	enemy.position = Vector2(SPAWN_X + 40.0, -60.0)
 	_enemies.add_child(enemy)
