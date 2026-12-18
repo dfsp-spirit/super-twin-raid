@@ -41,7 +41,7 @@
         * no weapons at all (like fast jets, mines, large rockets going straight up from the ground out of missile tubes, ground obstacles which are a threat mainly because you can crash into them)
         * guided missiles, that can be destroyed by player fire
         * unguided missiles, that cannot be destroyed by player fire
-* Shields that give temporary invulnerability, but can also alternatively be shot with a few hits to explode, dealing massive damage to all enemies on screen. Exploding a shield also explodes all other shield powerups currently on the screen (but not shields which the player already has active)
+* Shields that give temporary invulnerability, but can also alternatively be shot with a few hits to explode, dealing massive damage to all enemies on screen.
 * Collisions kill the player, unless they have a shield active, in which case the player deals high damage in short time intervalls to enemies they touch. In coop, the heli and jeep cannot collide (due to different space/heli min flying height) or hurt each other
 * Killing enemies increases ones score
 * Players have their own limited number of lives (per player, also in coop), and a shared number of continues (configurable, in settings). When a player runs out of lives they are out, and the remaining player can finish the level solo; the game ends only when both players are out. Using a continue revives both players, resets both scores to 0 and restarts the current level. Score never gives extra lifes, it is just a score. We may introduce an extra life as a collectable item.

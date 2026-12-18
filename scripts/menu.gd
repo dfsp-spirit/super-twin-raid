@@ -19,6 +19,7 @@ const PAGE_TITLES := {
 	"game_options": "Game Options",
 	"audio": "Audio",
 	"game_over": "GAME OVER",
+	"level_complete": "LEVEL COMPLETE",
 }
 
 @onready var _title: Label = $Layout/Title
@@ -33,6 +34,8 @@ var _input_block := 0.0
 var _repeat_dir := 0
 var _repeat_timer := 0.0
 var _continues_left := 0
+var _jeep_score := 0
+var _heli_score := 0
 
 var _active_style: StyleBoxFlat
 var _inactive_style: StyleBoxEmpty
@@ -59,11 +62,11 @@ func _ready() -> void:
 	visible = false
 
 
-func open(in_game: bool, page := "top") -> void:
+func open(in_game: bool, page := "top", start_index := 0) -> void:
 	_in_game = in_game
 	_stack = [page]
-	_selection = {page: 0}
-	_index = 0
+	_selection = {page: start_index}
+	_index = start_index
 	_active = true
 	_input_block = INPUT_BLOCK
 	_repeat_dir = 0
@@ -74,6 +77,12 @@ func open(in_game: bool, page := "top") -> void:
 func open_game_over(continues_left: int) -> void:
 	_continues_left = continues_left
 	open(true, "game_over")
+
+
+func open_level_complete(jeep_score: int, heli_score: int) -> void:
+	_jeep_score = jeep_score
+	_heli_score = heli_score
+	open(true, "level_complete", 2)
 
 
 func close() -> void:
@@ -264,6 +273,14 @@ func _items_for(page: String) -> Array:
 			items.append({"type": "action", "id": "quit_to_menu", "label": "Quit to Main Menu"})
 			items.append({"type": "action", "id": "exit_desktop", "label": "Exit to Desktop"})
 			return items
+		"level_complete":
+			return [
+				{"type": "info", "label": "JEEP SCORE  %06d" % _jeep_score},
+				{"type": "info", "label": "HELI SCORE  %06d" % _heli_score},
+				{"type": "action", "id": "play_again", "label": "Play Again"},
+				{"type": "action", "id": "quit_to_menu", "label": "Quit to Main Menu"},
+				{"type": "action", "id": "exit_desktop", "label": "Exit to Desktop"},
+			]
 	return []
 
 

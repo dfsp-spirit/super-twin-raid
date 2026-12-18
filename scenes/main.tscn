@@ -1,14 +1,15 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
 [ext_resource type="PackedScene" path="res://scenes/players/heli.tscn" id="3_heli"]
-[ext_resource type="Script" path="res://scripts/spawner.gd" id="4_spawner"]
+[ext_resource type="Script" path="res://scripts/level.gd" id="4_level"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_heli.tscn" id="5_enemy_heli"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_turret.tscn" id="6_turret"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/power_shot.tscn" id="7_power_shot"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/shield.tscn" id="8_shield"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_missile_turret.tscn" id="9_missile_turret"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_large_heli.tscn" id="10_boss"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 80)
@@ -60,13 +61,14 @@ position = Vector2(-220, -60)
 
 [node name="Projectiles" type="Node2D" parent="Playfield"]
 
-[node name="Spawner" type="Node2D" parent="Playfield"]
-script = ExtResource("4_spawner")
-enemy_heli_scene = ExtResource("5_enemy_heli")
+[node name="Level" type="Node2D" parent="Playfield"]
+script = ExtResource("4_level")
+heli_scene = ExtResource("5_enemy_heli")
 turret_scene = ExtResource("6_turret")
 missile_turret_scene = ExtResource("9_missile_turret")
 power_shot_scene = ExtResource("7_power_shot")
 shield_scene = ExtResource("8_shield")
+boss_scene = ExtResource("10_boss")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

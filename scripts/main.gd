@@ -1,6 +1,7 @@
 extends Node2D
 
 signal game_over
+signal level_completed
 
 const Config := preload("res://scripts/game_config.gd")
 const SCROLL_SPEED := Config.SCROLL_SPEED
@@ -9,6 +10,7 @@ const SCROLL_SPEED := Config.SCROLL_SPEED
 @onready var _playfield: Node2D = $Playfield
 @onready var _jeep = $Playfield/Jeep
 @onready var _heli = $Playfield/Heli
+@onready var _level: Node2D = $Playfield/Level
 @onready var _jeep_hud: Label = $HUD/JeepHud
 @onready var _heli_hud: Label = $HUD/HeliHud
 
@@ -23,9 +25,18 @@ var _game_over_sent := false
 func _ready() -> void:
 	add_to_group("game")
 	$Playfield/Projectiles.add_to_group("projectile_container")
+	_level.level_completed.connect(_on_level_completed)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_assign_pads()
 	_update_hud()
+
+
+func _on_level_completed() -> void:
+	level_completed.emit()
+
+
+func get_scores() -> Dictionary:
+	return {"jeep": _jeep.score, "heli": _heli.score}
 
 
 func _physics_process(delta: float) -> void:

@@ -1,6 +1,6 @@
 extends Node
 
-enum State { BOOT_MENU, PLAYING, PAUSED, GAME_OVER }
+enum State { BOOT_MENU, PLAYING, PAUSED, GAME_OVER, LEVEL_COMPLETE }
 
 const GAME_SCENE := preload("res://scenes/main.tscn")
 const Config := preload("res://scripts/game_config.gd")
@@ -25,6 +25,8 @@ func _ready() -> void:
 func _hook_game() -> void:
 	if _game.has_signal("game_over"):
 		_game.game_over.connect(_on_game_over)
+	if _game.has_signal("level_completed"):
+		_game.level_completed.connect(_on_level_completed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -64,6 +66,10 @@ func _on_menu_action(action_id: String) -> void:
 			Sfx.play("continue")
 			_replace_game()
 			_resume()
+		"play_again":
+			_continues_left = Config.CONTINUES
+			_replace_game()
+			_resume()
 		"quit_to_menu":
 			_end_run()
 		"exit_desktop":
@@ -76,6 +82,14 @@ func _on_game_over() -> void:
 	Sfx.play("game_over")
 	get_tree().paused = true
 	_menu.open_game_over(_continues_left)
+
+
+func _on_level_completed() -> void:
+	_state = State.LEVEL_COMPLETE
+	Sfx.play("victory")
+	get_tree().paused = true
+	var scores: Dictionary = _game.get_scores()
+	_menu.open_level_complete(scores["jeep"], scores["heli"])
 
 
 ## Discard the current run and go back to the boot menu with a fresh world.
