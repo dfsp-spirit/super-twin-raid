@@ -1,5 +1,6 @@
 extends Area2D
 
+const Config := preload("res://scripts/game_config.gd")
 const OFFSCREEN_X := 400.0
 const OFFSCREEN_Y := 260.0
 
@@ -16,7 +17,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	position += Vector2.RIGHT.rotated(rotation) * speed * delta
-	if absf(position.x) > OFFSCREEN_X or absf(position.y) > OFFSCREEN_Y:
+	if absf(position.x) > OFFSCREEN_X or position.y < -OFFSCREEN_Y or position.y >= Config.GROUND_Y:
 		queue_free()
 
 

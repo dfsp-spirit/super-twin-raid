@@ -1,5 +1,7 @@
 extends "res://scripts/enemies/enemy_base.gd"
 
+const Config := preload("res://scripts/game_config.gd")
+
 ## Minimum turning radius in pixels. Together with `speed` this sets the max
 ## turn rate (speed / turn_radius), so close targets are circled instead of hit.
 @export var turn_radius := 60.0
@@ -23,7 +25,10 @@ func _on_body_entered(body: Node) -> void:
 func _physics_process(delta: float) -> void:
 	_steer(delta)
 	position += Vector2.RIGHT.rotated(rotation) * speed * delta
-	if absf(position.x) > DESPAWN_X or absf(position.y) > DESPAWN_Y:
+	if position.y >= Config.GROUND_Y:
+		_die()
+		return
+	if absf(position.x) > DESPAWN_X or position.y < -DESPAWN_Y:
 		queue_free()
 
 

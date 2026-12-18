@@ -9,7 +9,8 @@ const SPEED := 260.0
 const ACCELERATION := 2000.0
 const FRICTION := 2400.0
 const GRAVITY := 1500.0
-const JUMP_VELOCITY := -560.0
+## 20% lower apex than the original -560 at the same gravity.
+const JUMP_VELOCITY := -500.0
 const AIM_SPEED_DEG := 130.0
 const FIRE_COOLDOWN := 0.12
 const BULLET_SPEED := 900.0

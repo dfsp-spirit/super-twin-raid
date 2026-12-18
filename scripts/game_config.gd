@@ -5,6 +5,9 @@ extends RefCounted
 ## playfield (screen) coordinates.
 const SCROLL_SPEED := 120.0
 
+## Playfield-local y of the ground surface (top of the floor collider).
+const GROUND_Y := 120.0
+
 ## Lives per player (each player has their own pool).
 const START_LIVES := 3
 ## Shared continue pool for both players.
