@@ -58,6 +58,8 @@ func _on_body_entered(body: Node) -> void:
 
 
 func _detonate() -> void:
+	if _spent:
+		return
 	_spent = true
 	Sfx.play("shield_break")
 	_spawn_flash()

@@ -19,6 +19,9 @@ const RESPAWN_INVULNERABLE := 3.0
 const RESPAWN_BLAST_RADIUS := 110.0
 const RESPAWN_BLAST_DAMAGE := 3
 
+## Score awarded when picking up a power shot the player already owns.
+const POWER_SHOT_BONUS := 100
+
 ## An active shield damages touching enemies in this interval.
 const SHIELD_CONTACT_INTERVAL := 0.2
 const SHIELD_CONTACT_DAMAGE := 2

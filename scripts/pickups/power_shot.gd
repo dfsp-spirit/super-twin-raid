@@ -20,6 +20,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if body.has_method("grant_power_shot"):
+	if not body.has_method("grant_power_shot"):
+		return
+	if body.has_power_shot:
+		body.add_score(Config.POWER_SHOT_BONUS)
+		Sfx.play("power_shot_pickup")
+	else:
 		body.grant_power_shot()
-		queue_free()
+	queue_free()
