@@ -58,6 +58,15 @@ func play(sound: String, volume_offset_db := 0.0, pitch_jitter := 0.06) -> void:
 	player.play()
 
 
+## Stop all pooled players and drop their streams before quitting so the audio
+## server does not keep a playback alive through engine teardown.
+func shutdown() -> void:
+	for player in _players:
+		player.stop()
+		player.stream = null
+	_streams.clear()
+
+
 func _ensure_bus(bus_name: String) -> void:
 	if AudioServer.get_bus_index(bus_name) != -1:
 		return

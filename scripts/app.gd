@@ -8,16 +8,22 @@ const LEVEL_COUNT := 3
 
 signal exit_requested
 
+## Short grace period for the audio server to release stopped playbacks before
+## the scene tree is torn down.
+const AUDIO_SHUTDOWN_DELAY := 0.05
+
 @onready var _game: Node = $Game
 @onready var _menu = $Menu
 @onready var _results: ResultsScreen = $Results
 
 var _state := State.BOOT_MENU
 var _pending_level_state := {}
+var _quitting := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	_menu.action_selected.connect(_on_menu_action)
 	_menu.value_adjusted.connect(_on_menu_value_adjusted)
 	_menu.closed.connect(_on_menu_closed)
@@ -69,8 +75,25 @@ func _on_menu_action(action_id: String) -> void:
 		"quit_to_menu":
 			_end_run()
 		"exit_desktop":
-			exit_requested.emit()
-			get_tree().quit()
+			_quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_quit()
+
+
+func _quit() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	exit_requested.emit()
+	# Let a sound started by the exit click actually enter the audio server first;
+	# stopping it in the same frame as play() can still leak its playback at exit.
+	await get_tree().process_frame
+	Sfx.shutdown()
+	await get_tree().create_timer(AUDIO_SHUTDOWN_DELAY, true).timeout
+	get_tree().quit()
 
 
 func _start_new_game(setup: Dictionary) -> void:
