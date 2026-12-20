@@ -3,33 +3,32 @@
 [ext_resource type="Script" path="res://scripts/silo_missile.gd" id="1_silo_missile"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_missile"]
-size = Vector2(16, 10)
+size = Vector2(24, 15)
 
 [node name="SiloMissile" type="Area2D"]
 collision_layer = 16
 collision_mask = 6
-monitorable = false
 script = ExtResource("1_silo_missile")
 max_hp = 3
 score_value = 15
 kind = "silo_missile"
-speed = 180.0
+speed = 120.0
 
 [node name="FinTop" type="Polygon2D" parent="."]
 color = Color(0.75, 0.25, 0.1, 1)
-polygon = PackedVector2Array(-8, -5, -4, -5, -8, -9)
+polygon = PackedVector2Array(-12, -7.5, -6, -7.5, -12, -13.5)
 
 [node name="FinBottom" type="Polygon2D" parent="."]
 color = Color(0.75, 0.25, 0.1, 1)
-polygon = PackedVector2Array(-8, 5, -4, 5, -8, 9)
+polygon = PackedVector2Array(-12, 7.5, -6, 7.5, -12, 13.5)
 
 [node name="Body" type="Polygon2D" parent="."]
 color = Color(0.85, 0.45, 0.15, 1)
-polygon = PackedVector2Array(-8, -5, 5, -5, 9, 0, 5, 5, -8, 5)
+polygon = PackedVector2Array(-12, -7.5, 7.5, -7.5, 13.5, 0, 7.5, 7.5, -12, 7.5)
 
 [node name="Nose" type="Polygon2D" parent="."]
 color = Color(1, 0.88, 0.35, 1)
-polygon = PackedVector2Array(3, -3, 9, 0, 3, 3)
+polygon = PackedVector2Array(4.5, -4.5, 13.5, 0, 4.5, 4.5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_missile")

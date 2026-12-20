@@ -10,8 +10,8 @@ const HALF_WIDTH := 24.0
 
 @export var missile_scene: PackedScene
 @export var entry_wait := 1.2
-@export var fire_interval := 2.2
-@export var missile_speed := 180.0
+@export var fire_interval := 1.2
+@export var missile_speed := 120.0
 @export var muzzle_offset := Vector2(0, -2)
 
 var _projectiles: Node2D
