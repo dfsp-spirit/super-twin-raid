@@ -7,6 +7,8 @@ const VOLUME_STEPS := 11
 
 var sfx_volume := 80
 var fps_cap := 0
+## Last crew setup from the New Game menu; empty until a game was started once.
+var crew := {}
 
 
 func _ready() -> void:
@@ -29,6 +31,15 @@ func adjust_sfx_volume(direction: int) -> void:
 	steps = wrapi(steps + direction, 0, VOLUME_STEPS)
 	sfx_volume = steps * VOLUME_STEP
 	_apply_audio()
+	_save()
+
+
+func get_crew() -> Dictionary:
+	return crew.duplicate(true)
+
+
+func set_crew(data: Dictionary) -> void:
+	crew = data.duplicate(true)
 	_save()
 
 
@@ -62,10 +73,14 @@ func _load() -> void:
 	fps_cap = int(cfg.get_value("video", "fps_cap", fps_cap))
 	if not FPS_OPTIONS.has(fps_cap):
 		fps_cap = 0
+	var loaded_crew = cfg.get_value("players", "crew", {})
+	if typeof(loaded_crew) == TYPE_DICTIONARY:
+		crew = loaded_crew
 
 
 func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("video", "fps_cap", fps_cap)
+	cfg.set_value("players", "crew", crew)
 	cfg.save(SAVE_PATH)

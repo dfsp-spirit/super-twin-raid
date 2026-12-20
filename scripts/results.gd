@@ -111,11 +111,16 @@ func _populate(data: Dictionary) -> void:
 	shared.add_theme_font_size_override("font_size", 11)
 	shared.add_theme_color_override("font_color", Color(0.75, 0.8, 0.86, 0.9))
 	_body.add_child(shared)
+	var active: Array = data.get("active_vehicles", ["jeep", "heli"])
+	if active.is_empty():
+		active = ["jeep", "heli"]
 	var columns := HBoxContainer.new()
 	columns.alignment = BoxContainer.ALIGNMENT_CENTER
 	columns.add_theme_constant_override("separation", 44)
-	columns.add_child(_make_column("JEEP", data.get("jeep", {}), Color(0.78, 0.9, 0.72)))
-	columns.add_child(_make_column("HELI", data.get("heli", {}), Color(0.78, 0.88, 0.96)))
+	if active.has("jeep"):
+		columns.add_child(_make_column("JEEP", data.get("jeep", {}), Color(0.78, 0.9, 0.72)))
+	if active.has("heli"):
+		columns.add_child(_make_column("HELI", data.get("heli", {}), Color(0.78, 0.88, 0.96)))
 	_body.add_child(columns)
 
 

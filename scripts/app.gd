@@ -64,13 +64,19 @@ func _on_menu_action(action_id: String) -> void:
 	match action_id:
 		"resume":
 			_resume()
-		"new_game":
-			_resume()
+		"start_game":
+			_start_new_game(_menu.get_game_setup())
 		"quit_to_menu":
 			_end_run()
 		"exit_desktop":
 			exit_requested.emit()
 			get_tree().quit()
+
+
+func _start_new_game(setup: Dictionary) -> void:
+	_results.hide_results()
+	_replace_game(_new_run(setup))
+	_resume()
 
 
 func _on_menu_value_adjusted(item_id: String, direction: int) -> void:
@@ -110,6 +116,7 @@ func _show_level_complete(state: Dictionary) -> void:
 		"next_level_name": Config.LEVEL_NAMES[level_index + 1],
 		"jeep": stats["jeep"],
 		"heli": stats["heli"],
+		"active_vehicles": _active_vehicles(state),
 		"continues_used": int(stats["continues_used"]),
 		"shared_label": "CONTINUES USED THIS LEVEL",
 	})
@@ -140,13 +147,31 @@ func _show_results(state: Dictionary, victory: bool) -> void:
 		"victory": victory,
 		"jeep": state["jeep"],
 		"heli": state["heli"],
+		"active_vehicles": _active_vehicles(state),
 		"continues_used": int(state.get("continues_used", 0)),
 	})
 
 
 func _record_highscores(state: Dictionary) -> void:
-	for vehicle in ["jeep", "heli"]:
+	for vehicle in _active_vehicles(state):
 		Highscores.add_score(int(state[vehicle]["score"]), vehicle)
+
+
+func _active_vehicles(state: Dictionary) -> Array:
+	var setup: Dictionary = state.get("setup", {})
+	var players: Array = setup.get("players", [])
+	if players.is_empty():
+		return ["jeep", "heli"]
+	var active := []
+	for entry in players:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var vehicle := str(entry.get("vehicle", ""))
+		if (vehicle == "jeep" or vehicle == "heli") and not active.has(vehicle):
+			active.append(vehicle)
+	if active.is_empty():
+		return ["jeep", "heli"]
+	return active
 
 
 func _on_results_menu_requested() -> void:
@@ -154,13 +179,14 @@ func _on_results_menu_requested() -> void:
 	_end_run()
 
 
-func _new_run(level_index := 0) -> Dictionary:
+func _new_run(setup: Dictionary = {}, level_index := 0) -> Dictionary:
 	return {
 		"level_index": level_index,
 		"continues_left": Config.CONTINUES,
 		"continues_used": 0,
 		"jeep": _new_player_run(),
 		"heli": _new_player_run(),
+		"setup": setup.duplicate(true),
 	}
 
 

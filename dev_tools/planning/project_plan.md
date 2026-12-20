@@ -160,7 +160,9 @@ Many enemies spawn not alone, but as a squad of identical enemies that follow an
 * Air-dropped crash tank: tank-like thing without cannon, dropping from sky into the screen on a parachute. Parachute can be shot, then it drops faster. After hitting ground, it accelerates to the left, the jeep needs to jump over it if not killed in time. Often used in groups. Dangerous to jeep. The heli only needs to take care to not be too much on the right side of screen in the beginning, or he risks being hit by one from above.
 
 
-#### Rarely seen SUb-Bosses and Bosses
+#### Rarely seen: SUb-Bosses and Bosses
+
+Early levels end with 1 boss, later levels typically also feature a sub-boss roughly at the middle. Last levels may have 2 sub bosses.
 
 * Sub-Boss: Snake Heli: a larger heli that consists of several parts that have a longer animation in which they are assembled, during which it is already vulnerable. once assembled, shoots indestructible unguided missiles at players un burst. has a weakspot underneath, the jeep can hit it rather easily, on which it takes double damage. high health.
 * Large Heli Boss: Large heli that shoots both desctructible and indestructible missiles in separate bursts at both players. Flies slowly up and down, and slightly left and right. Especially dangerous for jeep when very low and close to jeep (farthest on left).

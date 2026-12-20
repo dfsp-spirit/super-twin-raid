@@ -56,6 +56,18 @@ func _ready() -> void:
 	add_to_group("players")
 
 
+## Disable this vehicle entirely when it is not part of the run (solo play).
+func deactivate() -> void:
+	_alive = false
+	visible = false
+	collision_layer = 0
+	collision_mask = 0
+	remove_from_group("player_jeep")
+	remove_from_group("players")
+	set_physics_process(false)
+	set_process(false)
+
+
 func _physics_process(delta: float) -> void:
 	if not _alive:
 		if not _out:
