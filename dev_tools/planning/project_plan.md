@@ -160,7 +160,7 @@ Many enemies spawn not alone, but as a squad of identical enemies that follow an
 * Air-dropped crash tank: tank-like thing without cannon, dropping from sky into the screen on a parachute. Parachute can be shot, then it drops faster. After hitting ground, it accelerates to the left, the jeep needs to jump over it if not killed in time. Often used in groups. Dangerous to jeep. The heli only needs to take care to not be too much on the right side of screen in the beginning, or he risks being hit by one from above.
 
 
-#### Rarely seen: SUb-Bosses and Bosses
+#### Sub-Bosses and Bosses
 
 Early levels end with 1 boss, later levels typically also feature a sub-boss roughly at the middle. Last levels may have 2 sub bosses.
 

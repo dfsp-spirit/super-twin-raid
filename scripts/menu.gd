@@ -352,6 +352,8 @@ func _items_for(page: String) -> Array:
 		"audio":
 			return [
 				{"type": "value", "id": "sfx_volume", "label": "SFX Volume: %s" % Settings.sfx_volume_label()},
+				{"type": "value", "id": "player_fire_volume", "label": "Player Fire Volume: %s" % Settings.player_fire_volume_label()},
+				{"type": "info", "label": "Player fire volume is relative to SFX Volume and covers Jeep cannon and Heli weapons."},
 				{"type": "back", "label": "Back"},
 			]
 		"highscores":

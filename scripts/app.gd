@@ -106,6 +106,8 @@ func _on_menu_value_adjusted(item_id: String, direction: int) -> void:
 	match item_id:
 		"sfx_volume":
 			Settings.adjust_sfx_volume(direction)
+		"player_fire_volume":
+			Settings.adjust_player_fire_volume(direction)
 		"fps_cap":
 			Settings.adjust_fps_cap(direction)
 	_menu.refresh()
