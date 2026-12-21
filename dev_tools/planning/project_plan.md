@@ -30,7 +30,7 @@
 * In coop, both players see the SAME screen all the time: its not split-screen, its shared screen.
 * Player weapons that enable a single player to still complete the maps:
     - the Heli has a powerful weapon that shoots straight forward (a line of missiles, or with upgrade 2 lines, that acts almost like a beam: its missile after missile) AND a small gun that fires down and forward at a fixed 45 degree angle
-    - the Jeep has a single cannon in the back that should a similar stream of bullets (2 streams with powerup). But using 2 keys for gun-up and gun-down, the weapon can be aimed: from straight up to parallel to the ground, in front of the jeep.
+    - the Jeep has a single cannon in the back that should a similar stream of bullets (2 streams with powerup). But using 2 keys for gun-up and gun-down, the weapon can be aimed: from straight up to parallel to the ground, in front of the jeep. Planned change: also allow aiming backwards behind the jeep (sweeping from straight up through forward to backward).
     - For the heli, the powerup just adds a parallel stream of front missiles, and does not affect the 45 degrees gun. for the jeep, the powerup adds a 2nd stream of bullets to the aimable gun, however not in parallel, but with a slight angle of about 5 to 10 degrees, so the jeep can cover a slighlty whider area with the upgrade (to make aiming at trash targets easier), but the angle is low so that larger, powerful enemies like bosses can still be hit with both streams of bullets at once.
 * Input support: Game controllers (e.g., Xbox One controller for PC), and alternatively keyboard. It should be possible to play with 2 people on one keyboard for people who do own any controllers.
 * Pre-made levels, with hard-coded positions for enemies (including rows of them flying in typical shmup patterns).
@@ -99,6 +99,40 @@
         * General:
             * menu button: menu
             * pause: pause
+
+## Sprite and Asset Workflow
+
+### General sprite conventions
+
+* All gameplay sprites are exported at the native `640x360` viewport pixel size and displayed 1:1 (the project uses nearest-neighbour filtering, no mipmaps). Avoid non-integer engine scaling.
+* One entity/vehicle gets one folder under `assets/sprites/...` with `snake_case` names. Source concept sheets stay in `dev_tools/concept_art/` and are never imported into Godot as-is; only processed RGBA PNGs go into `assets/sprites/`.
+* Frames belonging to the same vehicle/state set share the exact same canvas size and the same anchor/pivot offset. Trim the set once to its union bounding box; never trim each frame independently.
+* If multiple frames are stored in one fixed-grid sheet/strip, every cell has the same size, frames are placed at exact positions (e.g. `x = frame_index * cell_width`), and the anchor stays at the same pixel offset inside every cell. 0 px spacing is fine for a fixed grid with nearest filtering at 1:1 scale; use 2 px transparent padding around cells if sprites are packed into an atlas or ever rotated/scaled. Avoid arbitrary variable gaps without rect metadata.
+* Detached transient effects (shell casings, launched projectiles, smoke) are separate effect sprites, not baked into vehicle frames. Muzzle flashes attached to the weapon may stay in the firing frame.
+* Gameplay-relevant anchors (vehicle origin, turret pivot, muzzle offsets) are stored explicitly in the scene/script or in a small metadata file.
+
+### Player vehicle sprites
+
+* Heli states: `idle`, `fire_forward` (front cannon only), `fire_both` (front cannon + 45-degree gun). In current gameplay every shot fires both guns, so `fire_both` is the firing frame and `fire_forward` is reserved for a possible future weapon split. Firing is event/cooldown driven, not a looping animation: show the firing frame for a short flash time after each shot, then return to `idle`.
+* The Jeep is split into a static hull sprite and a separate rotating turret sprite (gun housing + barrel) drawn pointing right at 0 degrees. A fixed roof mount/pedestal can stay with the hull. The concept sheet's three turret columns are source/reference for separating and cleaning up the hull and turret, not runtime states.
+* The Jeep turret rotates continuously in-engine to match the actual aim direction; do not snap between two or three fixed poses. Aim arc: `[-180°, 0°]` in Godot rotation convention, i.e. `0°` forward/right, `-90°` straight up, `-180°` backward/left (planned extension of the current forward-only arc). The turret pivot sits at the roof mount and the muzzle marker at the barrel tip in turret-local coordinates, so bullet spawning stays aligned at all angles.
+* Runtime rotation with nearest filtering is acceptable for the prototype. For final 3D-rendered art, either keep runtime rotation if it looks clean or pre-render the turret at fine angle steps (e.g. 24-32) and snap to the nearest one.
+* Heli concept sheet: only the middle row is a true side profile; top and bottom rows are 3/4 view and are not used. Jeep concept sheet: all rows are side profile; pick one chassis row and use all three turret columns to recover the roof pixels hidden behind the gun and to isolate the turret.
+* When replacing the placeholder `Polygon2D` visuals with sprites, re-check and retune collision shapes, sprite offsets and muzzle offsets; the new sprites are larger than the current placeholder shapes.
+
+### Concept art processing
+
+* Work from the full-resolution JPEGs. Key out all saturated magenta pixels globally, including enclosed holes (between roll-cage bars, wheel spokes), not only border-connected background.
+* Despill/neutralize magenta cast in a 3-4 px band around cut edges; otherwise JPEG chroma bleed leaves pink halos on dark backgrounds.
+* Use hard alpha, remove isolated noise specks, and crop each vehicle's state set to a common union canvas.
+* Downscale with premultiplied alpha to the per-vehicle target size, then harden alpha and save lossless RGBA PNGs. Choose sizes relative to the `640x360` viewport and gameplay readability; the two concept sheets are not at consistent relative scale. Starting targets from the current art: Heli about `128x61`; Jeep about `112x80` with the vertical-turret frame sharing the canvas, or about `112x61` for the hull alone.
+* In Godot, import as lossless PNG with nearest filtering and mipmaps disabled (project default `default_texture_filter=0` is already nearest).
+
+### Godot wiring
+
+* Replace placeholder `Polygon2D` vehicle visuals with `Sprite2D` (or `AnimatedSprite2D`/`SpriteFrames` if a state set grows). Keep the gameplay origin/collision shapes, and align sprites via offset so e.g. Jeep wheels touch the ground.
+* Jeep scene structure: hull sprite behind, `TurretPivot` at the roof mount containing the rotating turret sprite and `MuzzleMarker`. Keep draw order sensible relative to the shield bubble/aura.
+* Keep vehicle-specific constants (aim speed, aim limits, sprite offsets, muzzle offsets) close to the corresponding script/scene.
 
 ## Prototype
 * 1 level (hand-built), with placeholder graphics and sounds
