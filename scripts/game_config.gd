@@ -15,6 +15,8 @@ const LEVEL_NAMES := ["Green Hills", "Yellow Desert", "Seascape"]
 const START_LIVES := 3
 ## Shared continue pool for both players (fixed; not configurable in the menu).
 const CONTINUES := 2
+## Seconds an out player has to press fire and spend a continue.
+const CONTINUE_WINDOW := 10.0
 
 const RESPAWN_DELAY := 0.9
 const RESPAWN_INVULNERABLE := 3.0

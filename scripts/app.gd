@@ -158,8 +158,6 @@ func _on_level_dismissed() -> void:
 
 func _advance_to_next_level(state: Dictionary) -> void:
 	state["level_index"] = int(state["level_index"]) + 1
-	for vehicle in ["jeep", "heli"]:
-		state[vehicle]["lives"] = maxi(int(state[vehicle]["lives"]), 1)
 	_replace_game(state)
 	_resume()
 

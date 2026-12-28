@@ -340,7 +340,7 @@ func _items_for(page: String) -> Array:
 				{"type": "info", "label": "HELI PAD: STICK/DPAD FLY · RT/X FIRE · Y AUTO-FIRE"},
 				{"type": "info", "label": "NEW GAME > PLAYERS: CHOOSE 1/2 PLAYERS, VEHICLES AND CONTROLLERS"},
 				{"type": "info", "label": "F1/F2 ASSIGN PAD · F3/F4 FORCE KEYBOARD · ESC/START MENU"},
-				{"type": "info", "label": "OUT PLAYER: RELEASE THEN PRESS FIRE TO CONTINUE"},
+				{"type": "info", "label": "OUT PLAYER: RELEASE THEN PRESS FIRE TO CONTINUE WITHIN 10S"},
 				{"type": "back", "label": "Back"},
 			]
 		"game_options":

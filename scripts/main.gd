@@ -6,7 +6,6 @@ signal level_completed
 const Config := preload("res://scripts/game_config.gd")
 const SCROLL_SPEED := Config.SCROLL_SPEED
 const LEVEL_COUNT := 3
-const BOTH_OUT_GRACE := 5.0
 const CONTINUE_PROMPT_COLOR := Color(1.0, 0.22, 0.16)
 const JEEP_HUD_COLOR := Color(0.78, 0.9, 0.72, 0.78)
 const HELI_HUD_COLOR := Color(0.78, 0.88, 0.96, 0.78)
@@ -45,10 +44,10 @@ var _level_index := 0
 var _continues_left := Config.CONTINUES
 var _continues_used := 0
 var _continue_armed := {"jeep": false, "heli": false}
+var _continue_time := {"jeep": 0.0, "heli": 0.0}
 var _was_out := {"jeep": false, "heli": false}
 var _level_start := {}
 var _out_banner_timer := 0.0
-var _both_out_timer := 0.0
 var _blink_time := 0.0
 
 
@@ -58,6 +57,7 @@ func _ready() -> void:
 	_level.level_completed.connect(_on_level_completed)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_apply_run_state()
+	_init_out_state()
 	_snapshot_level_start()
 	_setup_background()
 	_level.setup(_level_index)
@@ -117,6 +117,18 @@ func _apply_run_state() -> void:
 	_apply_player_state(_heli, run_state.get("heli", {}))
 
 
+## Players carried over as out start the level already out, without replaying
+## the death, and with a fresh continue window if continues remain.
+func _init_out_state() -> void:
+	for vehicle in ["jeep", "heli"]:
+		if not _active[vehicle]:
+			continue
+		var player = _player_for(vehicle)
+		_was_out[vehicle] = player.is_out()
+		if player.is_out() and _continues_left > 0:
+			_continue_time[vehicle] = Config.CONTINUE_WINDOW
+
+
 func _apply_player_setup() -> void:
 	var players_value = _setup.get("players", [])
 	if typeof(players_value) != TYPE_ARRAY or players_value.is_empty():
@@ -151,6 +163,8 @@ func _apply_player_state(player, data: Dictionary) -> void:
 	player.lives_lost = int(data.get("lives_lost", 0))
 	player.bonus_lives_collected = int(data.get("bonus_lives_collected", 0))
 	player.kills = data.get("kills", {}).duplicate(true)
+	if bool(data.get("out", false)):
+		player.set_out()
 
 
 func _setup_background() -> void:
@@ -176,6 +190,7 @@ func _capture_player_state(player) -> Dictionary:
 		"lives_lost": player.lives_lost,
 		"bonus_lives_collected": player.bonus_lives_collected,
 		"kills": player.kills.duplicate(true),
+		"out": player.is_out(),
 	}
 
 
@@ -207,11 +222,25 @@ func _process(delta: float) -> void:
 		_assign_pads()
 
 	_blink_time += delta
+	_update_continue_windows(delta)
 	_handle_continues()
 	_check_out_transitions()
 	_update_out_banner(delta)
 	_update_hud()
-	_check_game_over(delta)
+	_check_game_over()
+
+
+func _update_continue_windows(delta: float) -> void:
+	for vehicle in ["jeep", "heli"]:
+		if not _active[vehicle]:
+			_continue_time[vehicle] = 0.0
+			continue
+		var player = _player_for(vehicle)
+		if not player.is_out() or _continues_left <= 0:
+			_continue_time[vehicle] = 0.0
+			continue
+		if _continue_time[vehicle] > 0.0:
+			_continue_time[vehicle] = maxf(_continue_time[vehicle] - delta, 0.0)
 
 
 func _check_out_transitions() -> void:
@@ -222,6 +251,8 @@ func _check_out_transitions() -> void:
 		if out_now and not _was_out[vehicle]:
 			_out_banner_timer = 2.5
 			Sfx.play("player_out")
+			if _continues_left > 0:
+				_continue_time[vehicle] = Config.CONTINUE_WINDOW
 		_was_out[vehicle] = out_now
 
 
@@ -231,7 +262,7 @@ func _update_out_banner(delta: float) -> void:
 	var text := _out_banner_text()
 	if text == "":
 		_out_banner_timer = 0.0
-	if _out_banner_timer <= 0.0 or text == "":
+	if text == "" or (_out_banner_timer <= 0.0 and not _continue_prompt_active()):
 		_out_banner.visible = false
 		return
 	_out_banner.text = text
@@ -241,38 +272,42 @@ func _update_out_banner(delta: float) -> void:
 
 func _out_banner_text() -> String:
 	var names := PackedStringArray()
-	if _active["jeep"] and _jeep.is_out():
-		names.append("JEEP")
-	if _active["heli"] and _heli.is_out():
-		names.append("HELI")
+	for vehicle in ["jeep", "heli"]:
+		if _active[vehicle] and _player_for(vehicle).is_out():
+			names.append(vehicle.to_upper())
 	if names.is_empty():
 		return ""
 	var who := " & ".join(names) + (" IS OUT" if names.size() == 1 else " ARE OUT")
-	if _continues_left > 0:
-		return who + " — PRESS FIRE TO CONTINUE"
+	var time_left := _max_continue_time_left()
+	if time_left > 0.0:
+		return who + " — PRESS FIRE TO CONTINUE (%d)" % ceili(time_left)
 	return who
 
 
-func _check_game_over(delta: float) -> void:
+func _continue_prompt_active() -> bool:
+	return _max_continue_time_left() > 0.0
+
+
+func _max_continue_time_left() -> float:
+	var time_left := 0.0
+	for vehicle in ["jeep", "heli"]:
+		if _active[vehicle] and _continue_time[vehicle] > time_left:
+			time_left = _continue_time[vehicle]
+	return time_left
+
+
+func _check_game_over() -> void:
 	if _game_over_sent:
 		return
-	var all_out := true
 	for vehicle in ["jeep", "heli"]:
 		if not _active[vehicle]:
 			continue
 		if not _player_for(vehicle).is_out():
-			all_out = false
-			break
-	if not all_out:
-		_both_out_timer = 0.0
+			return
+	# All active players are out; the run ends once no continue window remains.
+	if _continue_prompt_active():
 		return
-	if _continues_left <= 0:
-		_trigger_game_over()
-		return
-	# Give the players a moment to press fire and continue before ending the run.
-	_both_out_timer += delta
-	if _both_out_timer >= BOTH_OUT_GRACE:
-		_trigger_game_over()
+	_trigger_game_over()
 
 
 func _trigger_game_over() -> void:
@@ -288,7 +323,7 @@ func _handle_continues() -> void:
 			_continue_armed[vehicle] = false
 			continue
 		var player = _player_for(vehicle)
-		if not player.is_out() or _continues_left <= 0:
+		if not player.is_out() or _continues_left <= 0 or _continue_time[vehicle] <= 0.0:
 			_continue_armed[vehicle] = false
 			continue
 		var fire_held: bool = player.is_fire_held()
@@ -299,7 +334,10 @@ func _handle_continues() -> void:
 		if not fire_held:
 			continue
 		_continue_armed[vehicle] = false
+		_continue_time[vehicle] = 0.0
 		_continues_left -= 1
+		if _continues_left <= 0:
+			_continue_time = {"jeep": 0.0, "heli": 0.0}
 		_continues_used += 1
 		player.apply_continue()
 		Sfx.play("continue")
@@ -330,29 +368,32 @@ func _update_hud() -> void:
 	_jeep_hud.visible = _active["jeep"]
 	_heli_hud.visible = _active["heli"]
 	if _active["jeep"]:
-		_jeep_hud.text = _hud_text(_jeep, "JEEP", blink_on)
+		_jeep_hud.text = _hud_text("jeep", _jeep, "JEEP")
 		_jeep_hud.add_theme_color_override(
-			"font_color", CONTINUE_PROMPT_COLOR if _shows_continue_prompt(_jeep, blink_on) else JEEP_HUD_COLOR
+			"font_color", CONTINUE_PROMPT_COLOR if _shows_continue_prompt("jeep", blink_on) else JEEP_HUD_COLOR
 		)
 	if _active["heli"]:
-		_heli_hud.text = _hud_text(_heli, "HELI", blink_on)
+		_heli_hud.text = _hud_text("heli", _heli, "HELI")
 		_heli_hud.add_theme_color_override(
-			"font_color", CONTINUE_PROMPT_COLOR if _shows_continue_prompt(_heli, blink_on) else HELI_HUD_COLOR
+			"font_color", CONTINUE_PROMPT_COLOR if _shows_continue_prompt("heli", blink_on) else HELI_HUD_COLOR
 		)
 
 
-func _shows_continue_prompt(player, blink_on: bool) -> bool:
-	return player.is_out() and _continues_left > 0 and blink_on
+func _shows_continue_prompt(vehicle: String, blink_on: bool) -> bool:
+	return _continue_time[vehicle] > 0.0 and blink_on
 
 
-func _hud_text(player, display_name: String, blink_on: bool) -> String:
+func _hud_text(vehicle: String, player, display_name: String) -> String:
 	var parts := PackedStringArray([
 		display_name,
 		"LIVES %d" % player.lives,
 		"SCORE %06d" % player.score,
 	])
 	if player.is_out():
-		parts.append("FIRE TO CONTINUE" if _shows_continue_prompt(player, blink_on) else "OUT")
+		if _continue_time[vehicle] > 0.0:
+			parts.append("FIRE TO CONTINUE (%d)" % ceili(_continue_time[vehicle]))
+		else:
+			parts.append("OUT")
 	elif not player.is_alive():
 		parts.append("RESPAWN")
 	else:

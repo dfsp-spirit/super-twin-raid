@@ -246,6 +246,15 @@ func is_fire_held() -> bool:
 	return PadInput.down(pad_device, "jeep_fire", [JOY_BUTTON_X], JOY_AXIS_TRIGGER_RIGHT)
 
 
+## Restore a carried-over out state at level start without playing a death.
+func set_out() -> void:
+	_out = true
+	_alive = false
+	visible = false
+	collision_layer = 0
+	velocity = Vector2.ZERO
+
+
 ## Spend a continue: revives in place with full lives and a reset score.
 func apply_continue() -> void:
 	_out = false
