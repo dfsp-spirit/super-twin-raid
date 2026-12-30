@@ -10,7 +10,18 @@ Technically, Super Twin Raid is build using the [Godot Engine](https://godotengi
 
 ## Running the prototype
 
-Requires Godot 4.8 or newer.
+Requires Godot 4.8 or newer. You just need the standard Godot version that comes with support for Godot script. You should **not** install the `.Net` version of Godot with C# support, and you do **not** need to install a `.Net` runtime.
+
+Install Godot for your operating system and make sure the `godot` binary is on the PATH. Then:
+
+Only once, clone the repo:
+
+```bash
+git clone https://github.com/dfsp-spirit/super-twin-raid.git
+cd super-twin-raid/
+```
+
+In the local directory that contains your copy of the git repository:
 
 ```bash
 godot -e --path .   # open the project in the editor
