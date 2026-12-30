@@ -15,6 +15,13 @@ func _enter_tree() -> void:
 	_campaign_panel = CampaignPanel.new()
 	_campaign_panel.name = "STR Campaign Editor"
 	add_control_to_bottom_panel(_campaign_panel, "Campaign Editor")
+	if OS.get_environment("STR_LEVEL_EDITOR") == "1":
+		call_deferred("_show_level_editor_panel")
+
+
+func _show_level_editor_panel() -> void:
+	if _level_panel != null:
+		make_bottom_panel_item_visible(_level_panel)
 
 
 func _exit_tree() -> void:
