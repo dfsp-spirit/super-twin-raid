@@ -8,7 +8,11 @@ enum EndCondition {
 
 @export var id: String = ""
 @export var display_name: String = ""
-@export var background_scene: PackedScene
+## Ordered background segments: {"id": String, "repeats": int}.
+@export var background_segments: Array[Dictionary] = []
+## Persistent parallax layers shared across all background segments, e.g.
+## {"visual": "clouds", "scroll_scale": 0.15, "alpha": 0.5, "y": -80.0}.
+@export var ambient_layers: Array[Dictionary] = []
 ## Level length in seconds. Used as the completion time for DURATION levels.
 @export var length: float = 60.0
 @export var end_condition: EndCondition = EndCondition.DURATION

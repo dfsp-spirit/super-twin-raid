@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[node name="Level1GreenDusk" type="Node2D"]
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Fill" type="ColorRect" parent="Sky"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16, 0.2, 0.35, 1)
+
+[node name="Hills" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.35, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="HillShape" type="Polygon2D" parent="Hills"]
+color = Color(0.12, 0.18, 0.22, 1)
+polygon = PackedVector2Array(0, 120, 0, 78, 70, 42, 140, 92, 220, 36, 300, 96, 380, 50, 460, 100, 540, 62, 640, 90, 640, 120)
+
+[node name="Ground" type="Parallax2D" parent="."]
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Fill" type="Polygon2D" parent="Ground"]
+color = Color(0.14, 0.22, 0.15, 1)
+polygon = PackedVector2Array(0, 120, 0, 360, 640, 360, 640, 120)
+
+[node name="Edge" type="Polygon2D" parent="Ground"]
+color = Color(0.26, 0.34, 0.2, 1)
+polygon = PackedVector2Array(0, 120, 0, 126, 640, 126, 640, 120)

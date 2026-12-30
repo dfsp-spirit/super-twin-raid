@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
 [ext_resource type="PackedScene" path="res://scenes/players/heli.tscn" id="3_heli"]
 [ext_resource type="Script" path="res://scripts/level.gd" id="4_level"]
+[ext_resource type="Script" path="res://scripts/background_controller.gd" id="5_background"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 80)
@@ -15,6 +16,7 @@ script = ExtResource("1_main")
 [node name="Camera2D" type="Camera2D" parent="."]
 
 [node name="Background" type="Node2D" parent="."]
+script = ExtResource("5_background")
 
 [node name="Playfield" type="Node2D" parent="."]
 

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[node name="Clouds" type="Node2D"]
+
+[node name="CloudFar" type="Polygon2D" parent="."]
+color = Color(1, 1, 1, 1)
+polygon = PackedVector2Array(40, -110, 55, -125, 85, -130, 105, -145, 145, -150, 175, -138, 205, -132, 220, -115, 195, -105, 150, -100, 80, -102)
+
+[node name="CloudMid" type="Polygon2D" parent="."]
+color = Color(1, 1, 1, 1)
+polygon = PackedVector2Array(330, -60, 345, -78, 375, -82, 395, -98, 435, -105, 470, -92, 500, -85, 490, -65, 455, -55, 410, -52, 365, -55)
+
+[node name="CloudHigh" type="Polygon2D" parent="."]
+color = Color(1, 1, 1, 1)
+polygon = PackedVector2Array(540, -135, 555, -150, 585, -155, 605, -168, 630, -160, 635, -140, 610, -125, 575, -122, 548, -125)

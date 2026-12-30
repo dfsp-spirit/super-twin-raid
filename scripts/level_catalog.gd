@@ -44,7 +44,11 @@ static func _make_green_hills() -> LevelDefinition:
 	var definition := LevelDefinition.new()
 	definition.id = "green_hills"
 	definition.display_name = "Green Hills"
-	definition.background_scene = preload("res://scenes/backgrounds/level1_green.tscn")
+	definition.background_segments = [
+		{"id": "green_hills", "repeats": 8},
+		{"id": "green_hills_dusk", "repeats": 8},
+	]
+	definition.ambient_layers = _cloud_layers()
 	definition.length = 82.0
 	definition.end_condition = LevelDefinition.EndCondition.BOSS_DEFEATED
 	var events: Array[Dictionary] = []
@@ -100,7 +104,10 @@ static func _make_yellow_desert() -> LevelDefinition:
 	var definition := LevelDefinition.new()
 	definition.id = "yellow_desert"
 	definition.display_name = "Yellow Desert"
-	definition.background_scene = preload("res://scenes/backgrounds/level2_desert.tscn")
+	definition.background_segments = [
+		{"id": "yellow_desert", "repeats": 16},
+	]
+	definition.ambient_layers = _cloud_layers()
 	definition.length = 82.0
 	definition.end_condition = LevelDefinition.EndCondition.BOSS_DEFEATED
 	definition.random_waves = {
@@ -118,7 +125,10 @@ static func _make_seascape() -> LevelDefinition:
 	var definition := LevelDefinition.new()
 	definition.id = "seascape"
 	definition.display_name = "Seascape"
-	definition.background_scene = preload("res://scenes/backgrounds/level3_sea.tscn")
+	definition.background_segments = [
+		{"id": "seascape", "repeats": 17},
+	]
+	definition.ambient_layers = _cloud_layers()
 	definition.length = 90.0
 	definition.end_condition = LevelDefinition.EndCondition.BOSS_DEFEATED
 	definition.random_waves = {
@@ -156,6 +166,13 @@ static func _ev(at_sec: float, entity: String, options: Dictionary = {}) -> Dict
 	var event := {"time": at_sec, "entity": entity}
 	event.merge(options, true)
 	return event
+
+
+static func _cloud_layers() -> Array[Dictionary]:
+	return [
+		{"visual": "clouds", "scroll_scale": 0.12, "scale": 0.7, "alpha": 0.45, "y": -120.0},
+		{"visual": "clouds", "scroll_scale": 0.28, "scale": 1.0, "alpha": 0.75, "y": -80.0},
+	]
 
 
 static func _pickup(at_sec: float, entity: String, for_heli: bool) -> Dictionary:

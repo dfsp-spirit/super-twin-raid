@@ -10,7 +10,7 @@ const JEEP_HUD_COLOR := Color(0.78, 0.9, 0.72, 0.78)
 const HELI_HUD_COLOR := Color(0.78, 0.88, 0.96, 0.78)
 
 @onready var _camera: Camera2D = $Camera2D
-@onready var _background: Node2D = $Background
+@onready var _background: BackgroundController = $Background
 @onready var _playfield: Node2D = $Playfield
 @onready var _jeep = $Playfield/Jeep
 @onready var _heli = $Playfield/Heli
@@ -57,7 +57,7 @@ func _ready() -> void:
 	_apply_run_state()
 	_init_out_state()
 	_snapshot_level_start()
-	_setup_background()
+	_background.setup(_level_definition)
 	_level.setup(_level_definition)
 	_assign_pads()
 	_update_hud()
@@ -180,11 +180,6 @@ func _apply_player_state(player, data: Dictionary) -> void:
 		player.set_out()
 
 
-func _setup_background() -> void:
-	if _level_definition != null and _level_definition.background_scene != null:
-		_background.add_child(_level_definition.background_scene.instantiate())
-
-
 func get_run_state() -> Dictionary:
 	return {
 		"mode": _mode,
@@ -217,6 +212,7 @@ func _on_level_completed() -> void:
 func _physics_process(delta: float) -> void:
 	_camera.position.x += SCROLL_SPEED * delta
 	_playfield.position = _camera.position
+	_background.update_scroll(_camera.position.x)
 
 
 func _process(delta: float) -> void:
