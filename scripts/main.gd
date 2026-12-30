@@ -131,15 +131,12 @@ func _apply_run_state() -> void:
 
 
 ## Players carried over as out start the level already out, without replaying
-## the death, and with a fresh continue window if continues remain.
+## the death or restarting the continue countdown.
 func _init_out_state() -> void:
 	for vehicle in ["jeep", "heli"]:
 		if not _active[vehicle]:
 			continue
-		var player = _player_for(vehicle)
-		_was_out[vehicle] = player.is_out()
-		if player.is_out() and _continues_left > 0:
-			_continue_time[vehicle] = Config.CONTINUE_WINDOW
+		_was_out[vehicle] = _player_for(vehicle).is_out()
 
 
 func _apply_player_setup() -> void:
