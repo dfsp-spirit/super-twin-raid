@@ -19,6 +19,15 @@ const MODES := {
 		## Both vehicles can be played on one keyboard at the same time.
 		"shared_keyboard": true,
 	},
+	"level_select": {
+		"id": "level_select",
+		"title": "Level Select",
+		"min_players": 1,
+		"max_players": 2,
+		"vehicles": ["heli", "jeep"],
+		"distinct_vehicles": true,
+		"shared_keyboard": true,
+	},
 }
 
 

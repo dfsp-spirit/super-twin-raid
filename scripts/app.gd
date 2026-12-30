@@ -4,7 +4,6 @@ enum State { BOOT_MENU, PLAYING, PAUSED, RESULTS }
 
 const GAME_SCENE := preload("res://scenes/main.tscn")
 const Config := preload("res://scripts/game_config.gd")
-const LEVEL_COUNT := 3
 
 signal exit_requested
 
@@ -18,6 +17,7 @@ const AUDIO_SHUTDOWN_DELAY := 0.05
 
 var _state := State.BOOT_MENU
 var _pending_level_state := {}
+var _results_return_page := "top"
 var _quitting := false
 
 
@@ -52,10 +52,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _open_menu(in_game: bool) -> void:
+func _open_menu(in_game: bool, page := "top") -> void:
 	_state = State.PAUSED if in_game else State.BOOT_MENU
 	get_tree().paused = true
-	_menu.open(in_game)
+	_menu.open(in_game, page)
 
 
 func _resume() -> void:
@@ -113,15 +113,22 @@ func _on_menu_value_adjusted(item_id: String, direction: int) -> void:
 	_menu.refresh()
 
 
+func _is_level_select(state: Dictionary) -> bool:
+	return str(state.get("mode", GameModes.DEFAULT_MODE)) == "level_select"
+
+
 func _on_game_over() -> void:
 	var state: Dictionary = _game.get_run_state()
-	_record_highscores(state)
+	if not _is_level_select(state):
+		_record_highscores(state)
 	_show_results(state, false)
 
 
 func _on_level_completed() -> void:
 	var state: Dictionary = _game.get_run_state()
-	if int(state["level_index"]) + 1 < LEVEL_COUNT:
+	var sequence: Array = state.get("level_sequence", [])
+	var next_pos := int(state.get("level_pos", 0)) + 1
+	if next_pos < sequence.size() or _is_level_select(state):
 		_show_level_complete(state)
 	else:
 		_record_highscores(state)
@@ -129,21 +136,30 @@ func _on_level_completed() -> void:
 
 
 func _show_level_complete(state: Dictionary) -> void:
-	var level_index := int(state["level_index"])
+	var sequence: Array = state.get("level_sequence", [])
+	var pos := int(state.get("level_pos", 0))
+	var level_id := str(sequence[pos]) if pos < sequence.size() else ""
+	var level := LevelCatalog.get_level(level_id)
+	var next_name := ""
+	if pos + 1 < sequence.size():
+		var next_level := LevelCatalog.get_level(str(sequence[pos + 1]))
+		if next_level != null:
+			next_name = next_level.display_name
 	var stats: Dictionary = _game.get_level_stats()
 	_pending_level_state = state
 	_state = State.RESULTS
 	Sfx.play("victory")
 	get_tree().paused = true
 	_results.show_level_complete({
-		"level_index": level_index,
-		"level_name": Config.LEVEL_NAMES[level_index],
-		"next_level_name": Config.LEVEL_NAMES[level_index + 1],
+		"level_number": LevelCatalog.level_number(level_id),
+		"level_name": level.display_name if level != null else level_id,
+		"next_level_name": next_name,
 		"jeep": stats["jeep"],
 		"heli": stats["heli"],
 		"active_vehicles": _active_vehicles(state),
 		"continues_used": int(stats["continues_used"]),
 		"shared_label": "CONTINUES USED THIS LEVEL",
+		"dismiss_hint": "PRESS ANY KEY TO RETURN TO LEVEL SELECT" if _is_level_select(state) else "PRESS ANY KEY TO CONTINUE",
 	})
 
 
@@ -153,11 +169,18 @@ func _on_level_dismissed() -> void:
 	var state := _pending_level_state
 	_pending_level_state = {}
 	_results.hide_results()
-	_advance_to_next_level(state)
+	var sequence: Array = state.get("level_sequence", [])
+	var pos := int(state.get("level_pos", 0))
+	if pos + 1 < sequence.size():
+		_advance_to_next_level(state)
+	elif _is_level_select(state):
+		_end_run("levels")
+	else:
+		_end_run()
 
 
 func _advance_to_next_level(state: Dictionary) -> void:
-	state["level_index"] = int(state["level_index"]) + 1
+	state["level_pos"] = int(state.get("level_pos", 0)) + 1
 	_replace_game(state)
 	_resume()
 
@@ -166,12 +189,15 @@ func _show_results(state: Dictionary, victory: bool) -> void:
 	_state = State.RESULTS
 	Sfx.play("victory" if victory else "game_over")
 	get_tree().paused = true
+	var level_select := _is_level_select(state)
+	_results_return_page = "levels" if level_select else "top"
 	_results.show_results({
 		"victory": victory,
 		"jeep": state["jeep"],
 		"heli": state["heli"],
 		"active_vehicles": _active_vehicles(state),
 		"continues_used": int(state.get("continues_used", 0)),
+		"hint": "PRESS ANY KEY TO RETURN TO LEVEL SELECT" if level_select else "PRESS ANY KEY TO RETURN TO MAIN MENU",
 	})
 
 
@@ -199,12 +225,25 @@ func _active_vehicles(state: Dictionary) -> Array:
 
 func _on_results_menu_requested() -> void:
 	_results.hide_results()
-	_end_run()
+	_end_run(_results_return_page)
+	_results_return_page = "top"
 
 
-func _new_run(setup: Dictionary = {}, level_index := 0) -> Dictionary:
+func _new_run(setup: Dictionary = {}, level_pos := 0) -> Dictionary:
+	var mode := str(setup.get("mode", GameModes.DEFAULT_MODE))
+	var sequence: Array = []
+	if mode == "level_select":
+		var level_id := str(setup.get("level_id", ""))
+		if LevelCatalog.has(level_id):
+			sequence.append(level_id)
+		else:
+			mode = GameModes.DEFAULT_MODE
+	if sequence.is_empty():
+		sequence = CampaignCatalog.level_sequence()
 	return {
-		"level_index": level_index,
+		"mode": mode,
+		"level_sequence": sequence,
+		"level_pos": clampi(level_pos, 0, sequence.size() - 1),
 		"continues_left": Config.CONTINUES,
 		"continues_used": 0,
 		"jeep": _new_player_run(),
@@ -224,9 +263,9 @@ func _new_player_run() -> Dictionary:
 
 
 ## Discard the current run and go back to the boot menu with a fresh world.
-func _end_run() -> void:
+func _end_run(page := "top") -> void:
 	_replace_game(_new_run())
-	_open_menu(false)
+	_open_menu(false, page)
 
 
 func _replace_game(run_state: Dictionary = {}) -> void:

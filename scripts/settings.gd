@@ -9,7 +9,7 @@ var sfx_volume := 80
 ## Relative to the rest of the SFX, in percent.
 var player_fire_volume := 100
 var fps_cap := 0
-## Last crew setup from the New Game menu; empty until a game was started once.
+## Last crew setup from the Players setup screen; empty until a game was started once.
 var crew := {}
 
 

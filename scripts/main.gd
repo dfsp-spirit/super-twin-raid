@@ -5,15 +5,9 @@ signal level_completed
 
 const Config := preload("res://scripts/game_config.gd")
 const SCROLL_SPEED := Config.SCROLL_SPEED
-const LEVEL_COUNT := 3
 const CONTINUE_PROMPT_COLOR := Color(1.0, 0.22, 0.16)
 const JEEP_HUD_COLOR := Color(0.78, 0.9, 0.72, 0.78)
 const HELI_HUD_COLOR := Color(0.78, 0.88, 0.96, 0.78)
-const BACKGROUND_SCENES := [
-	preload("res://scenes/backgrounds/level1_green.tscn"),
-	preload("res://scenes/backgrounds/level2_desert.tscn"),
-	preload("res://scenes/backgrounds/level3_sea.tscn"),
-]
 
 @onready var _camera: Camera2D = $Camera2D
 @onready var _background: Node2D = $Background
@@ -40,7 +34,11 @@ var _setup := {}
 var _setup_devices := {"jeep": -1, "heli": -1}
 var _use_setup_devices := false
 var _game_over_sent := false
-var _level_index := 0
+var _mode := GameModes.DEFAULT_MODE
+var _level_sequence: Array = []
+var _level_pos := 0
+var _level_id := ""
+var _level_definition: LevelDefinition
 var _continues_left := Config.CONTINUES
 var _continues_used := 0
 var _continue_armed := {"jeep": false, "heli": false}
@@ -60,7 +58,7 @@ func _ready() -> void:
 	_init_out_state()
 	_snapshot_level_start()
 	_setup_background()
-	_level.setup(_level_index)
+	_level.setup(_level_definition)
 	_assign_pads()
 	_update_hud()
 
@@ -107,7 +105,22 @@ func _level_player_stats(player, start: Dictionary) -> Dictionary:
 
 
 func _apply_run_state() -> void:
-	_level_index = clampi(int(run_state.get("level_index", 0)), 0, LEVEL_COUNT - 1)
+	_mode = str(run_state.get("mode", GameModes.DEFAULT_MODE))
+	_level_sequence = []
+	var sequence_value = run_state.get("level_sequence", [])
+	if typeof(sequence_value) == TYPE_ARRAY:
+		for level_id in sequence_value:
+			if LevelCatalog.has(str(level_id)):
+				_level_sequence.append(str(level_id))
+	if _level_sequence.is_empty():
+		_level_sequence = CampaignCatalog.level_sequence()
+	_level_pos = clampi(
+		int(run_state.get("level_pos", run_state.get("level_index", 0))),
+		0,
+		_level_sequence.size() - 1
+	)
+	_level_id = str(_level_sequence[_level_pos])
+	_level_definition = LevelCatalog.get_level(_level_id)
 	_continues_left = int(run_state.get("continues_left", Config.CONTINUES))
 	_continues_used = int(run_state.get("continues_used", 0))
 	var setup_value = run_state.get("setup", {})
@@ -168,13 +181,16 @@ func _apply_player_state(player, data: Dictionary) -> void:
 
 
 func _setup_background() -> void:
-	var scene: PackedScene = BACKGROUND_SCENES[_level_index]
-	_background.add_child(scene.instantiate())
+	if _level_definition != null and _level_definition.background_scene != null:
+		_background.add_child(_level_definition.background_scene.instantiate())
 
 
 func get_run_state() -> Dictionary:
 	return {
-		"level_index": _level_index,
+		"mode": _mode,
+		"level_sequence": _level_sequence.duplicate(),
+		"level_pos": _level_pos,
+		"level_id": _level_id,
 		"continues_left": _continues_left,
 		"continues_used": _continues_used,
 		"jeep": _capture_player_state(_jeep),

@@ -1,33 +1,9 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/players/jeep.tscn" id="2_jeep"]
 [ext_resource type="PackedScene" path="res://scenes/players/heli.tscn" id="3_heli"]
 [ext_resource type="Script" path="res://scripts/level.gd" id="4_level"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_heli.tscn" id="5_enemy_heli"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_turret.tscn" id="6_turret"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/power_shot.tscn" id="7_power_shot"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/shield.tscn" id="8_shield"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_missile_turret.tscn" id="9_missile_turret"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/boss_large_heli.tscn" id="10_boss"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/extra_life.tscn" id="11_extra_life"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_strafer.tscn" id="12_strafer"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ground_mine.tscn" id="13_ground_mine"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ground_mine_indestructible.tscn" id="14_ground_mine_hard"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/air_mine.tscn" id="15_air_mine"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/air_mine_indestructible.tscn" id="16_air_mine_hard"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/crash_tank.tscn" id="17_crash_tank"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/missile_silo.tscn" id="18_missile_silo"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/charged_battery.tscn" id="19_charged_battery"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/flak_turret.tscn" id="20_flak_turret"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/attack_heli_unguided.tscn" id="21_attack_heli_unguided"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/attack_heli_guided.tscn" id="22_attack_heli_guided"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/tank_unguided.tscn" id="23_tank_unguided"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/tank_guided.tscn" id="24_tank_guided"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_spinner.tscn" id="25_spinner"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/boss_large_tank.tscn" id="26_boss_tank"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/attack_jet.tscn" id="27_attack_jet"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/snake_heli.tscn" id="28_snake_heli"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(4000, 80)
@@ -62,30 +38,6 @@ position = Vector2(-220, -60)
 
 [node name="Level" type="Node2D" parent="Playfield"]
 script = ExtResource("4_level")
-heli_scene = ExtResource("5_enemy_heli")
-turret_scene = ExtResource("6_turret")
-missile_turret_scene = ExtResource("9_missile_turret")
-power_shot_scene = ExtResource("7_power_shot")
-shield_scene = ExtResource("8_shield")
-extra_life_scene = ExtResource("11_extra_life")
-boss_scene = ExtResource("10_boss")
-strafer_scene = ExtResource("12_strafer")
-ground_mine_scene = ExtResource("13_ground_mine")
-ground_mine_hard_scene = ExtResource("14_ground_mine_hard")
-air_mine_scene = ExtResource("15_air_mine")
-air_mine_hard_scene = ExtResource("16_air_mine_hard")
-crash_tank_scene = ExtResource("17_crash_tank")
-missile_silo_scene = ExtResource("18_missile_silo")
-charged_battery_scene = ExtResource("19_charged_battery")
-flak_turret_scene = ExtResource("20_flak_turret")
-attack_heli_unguided_scene = ExtResource("21_attack_heli_unguided")
-attack_heli_guided_scene = ExtResource("22_attack_heli_guided")
-tank_unguided_scene = ExtResource("23_tank_unguided")
-tank_guided_scene = ExtResource("24_tank_guided")
-spinner_scene = ExtResource("25_spinner")
-tank_boss_scene = ExtResource("26_boss_tank")
-attack_jet_scene = ExtResource("27_attack_jet")
-snake_heli_scene = ExtResource("28_snake_heli")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

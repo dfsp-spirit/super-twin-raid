@@ -54,7 +54,7 @@ func show_results(data: Dictionary) -> void:
 	)
 	_subtitle.visible = false
 	_populate(data)
-	_hint.text = "PRESS ANY KEY TO RETURN TO MAIN MENU"
+	_hint.text = str(data.get("hint", "PRESS ANY KEY TO RETURN TO MAIN MENU"))
 
 
 func show_level_complete(data: Dictionary) -> void:
@@ -62,13 +62,17 @@ func show_level_complete(data: Dictionary) -> void:
 	_is_level_screen = true
 	visible = true
 	_input_block = INPUT_BLOCK
-	var level_index := int(data.get("level_index", 0))
-	_title.text = "LEVEL %d COMPLETE" % (level_index + 1)
+	var level_number := int(data.get("level_number", int(data.get("level_index", 0)) + 1))
+	_title.text = "LEVEL %d COMPLETE" % level_number
 	_title.add_theme_color_override("font_color", Color(0.55, 0.95, 0.65))
 	_subtitle.text = str(data.get("level_name", "")).to_upper()
 	_subtitle.visible = true
 	_populate(data)
-	_hint.text = "Now approaching: %s\nPRESS ANY KEY TO CONTINUE" % str(data.get("next_level_name", ""))
+	var next_name := str(data.get("next_level_name", ""))
+	if next_name != "":
+		_hint.text = "Now approaching: %s\nPRESS ANY KEY TO CONTINUE" % next_name
+	else:
+		_hint.text = str(data.get("dismiss_hint", "PRESS ANY KEY TO CONTINUE"))
 
 
 func hide_results() -> void:
