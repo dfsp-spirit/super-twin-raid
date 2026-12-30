@@ -23,6 +23,8 @@ const PLAYERS_HINT := "UP/DOWN SELECT   LEFT/RIGHT CHANGE   ENTER/A CONFIRM   ES
 
 const PAGE_TITLES := {
 	"players": "PLAYERS",
+	"new_game": "NEW GAME",
+	"custom_campaigns": "CUSTOM CAMPAIGNS",
 	"levels": "LEVEL SELECT",
 	"settings": "Settings",
 	"controls": "Controls",
@@ -53,7 +55,9 @@ var _default_hint := ""
 var _mode_id := GameModes.DEFAULT_MODE
 var _mode: Dictionary = GameModes.get_mode()
 var _pending_mode_id := ""
+var _pending_campaign_id := ""
 var _selected_level_id := ""
+var _selected_campaign_id := ""
 var _player_count := 1
 var _vehicles: Array[String] = ["heli", "jeep"]
 var _controllers: Array[Dictionary] = [{"kind": "keyboard"}, {"kind": "keyboard"}]
@@ -105,6 +109,8 @@ func _ready() -> void:
 
 
 func open(in_game: bool, page := "top") -> void:
+	if not in_game:
+		CustomCampaignCatalog.reload()
 	_in_game = in_game
 	_stack = [page]
 	_selection = {page: 0}
@@ -276,6 +282,11 @@ func _activate(item: Dictionary) -> void:
 			_pending_mode_id = "level_select"
 			_selected_level_id = str(item["id"])
 			_push("players")
+		"campaign":
+			Sfx.play("menu_accept")
+			_pending_mode_id = GameModes.DEFAULT_MODE
+			_pending_campaign_id = str(item["id"])
+			_push("players")
 		"submenu":
 			Sfx.play("menu_accept")
 			_push(item["id"])
@@ -305,8 +316,10 @@ func _push(page: String) -> void:
 	if page == "players":
 		var mode_id := _pending_mode_id if _pending_mode_id != "" else GameModes.DEFAULT_MODE
 		var level_id := _selected_level_id if mode_id == "level_select" else ""
+		var campaign_id := _pending_campaign_id
 		_pending_mode_id = ""
-		_enter_players(mode_id, level_id)
+		_pending_campaign_id = ""
+		_enter_players(mode_id, level_id, campaign_id)
 	_stack.append(page)
 	_index = _selection.get(page, 0)
 	_input_block = PAGE_INPUT_BLOCK
@@ -331,7 +344,7 @@ func _items_for(page: String) -> Array:
 			if _in_game:
 				items.append({"type": "action", "id": "resume", "label": "Resume"})
 			else:
-				items.append({"type": "submenu", "id": "players", "label": "New Game"})
+				items.append({"type": "submenu", "id": "new_game", "label": "New Game"})
 				items.append({"type": "submenu", "id": "levels", "label": "Level Select"})
 			items.append({"type": "submenu", "id": "settings", "label": "Settings"})
 			if _in_game:
@@ -339,6 +352,19 @@ func _items_for(page: String) -> Array:
 			else:
 				items.append({"type": "submenu", "id": "highscores", "label": "Highscores"})
 			items.append({"type": "action", "id": "exit_desktop", "label": "Exit to Desktop"})
+			return items
+		"new_game":
+			var items := []
+			items.append({"type": "campaign", "id": CampaignCatalog.DEFAULT_CAMPAIGN_ID, "label": "Classic Campaign"})
+			if not CustomCampaignCatalog.list_campaigns().is_empty():
+				items.append({"type": "submenu", "id": "custom_campaigns", "label": "Custom Campaigns"})
+			items.append({"type": "back", "label": "Back"})
+			return items
+		"custom_campaigns":
+			var items := []
+			for campaign in CustomCampaignCatalog.list_campaigns():
+				items.append({"type": "campaign", "id": str(campaign.get("id", "")), "label": str(campaign.get("display_name", "Unknown"))})
+			items.append({"type": "back", "label": "Back"})
 			return items
 		"levels":
 			var items := []
@@ -432,6 +458,8 @@ func get_game_setup() -> Dictionary:
 	var setup := {"mode": _mode_id, "players": players}
 	if _mode_id == "level_select":
 		setup["level_id"] = _selected_level_id
+	else:
+		setup["campaign_id"] = _selected_campaign_id
 	return setup
 
 
@@ -449,6 +477,10 @@ func _players_items() -> Array:
 		var level := LevelCatalog.get_level(_selected_level_id)
 		var level_name := level.display_name if level != null else _selected_level_id
 		items.append({"type": "info", "label": "LEVEL: %s" % level_name.to_upper()})
+	elif _selected_campaign_id != "":
+		var campaign := CustomCampaignCatalog.get_campaign(_selected_campaign_id) if _selected_campaign_id != CampaignCatalog.DEFAULT_CAMPAIGN_ID else CampaignCatalog.get_campaign(_selected_campaign_id)
+		var campaign_name := str(campaign.get("display_name", _selected_campaign_id))
+		items.append({"type": "info", "label": "CAMPAIGN: %s" % campaign_name.to_upper()})
 	for i in _player_count:
 		var prefix := "p%d_" % (i + 1)
 		var vehicle: String = _vehicles[i]
@@ -475,10 +507,13 @@ func _players_items() -> Array:
 	return items
 
 
-func _enter_players(mode_id := GameModes.DEFAULT_MODE, level_id := "") -> void:
+func _enter_players(mode_id := GameModes.DEFAULT_MODE, level_id := "", campaign_id := "") -> void:
 	_mode_id = mode_id
 	_mode = GameModes.get_mode(_mode_id)
 	_selected_level_id = level_id if _mode_id == "level_select" else ""
+	_selected_campaign_id = ""
+	if _mode_id != "level_select":
+		_selected_campaign_id = campaign_id if campaign_id != "" else CampaignCatalog.DEFAULT_CAMPAIGN_ID
 	_roster_notice = ""
 	_load_crew()
 	var saved := not Settings.get_crew().is_empty()

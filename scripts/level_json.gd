@@ -41,9 +41,14 @@ static func parse_file(path: String) -> Dictionary:
 	if file == null:
 		errors.append("Cannot open file: %s" % path)
 		return {"ok": false, "errors": errors, "definition": null}
-	var parsed = JSON.parse_string(file.get_as_text())
+	return parse_string(file.get_as_text())
+
+
+static func parse_string(text: String) -> Dictionary:
+	var errors: Array = []
+	var parsed = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
-		errors.append("Invalid JSON object in %s" % path)
+		errors.append("Invalid JSON object")
 		return {"ok": false, "errors": errors, "definition": null}
 	var result := definition_from_dict(parsed)
 	errors.append_array(result["errors"])

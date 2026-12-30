@@ -83,6 +83,7 @@ func _build_ui() -> void:
 	_add_button(top, "Reload", _on_reload_pressed)
 	_add_button(top, "New", _new_level)
 	_add_button(top, "Save", _save_current)
+	_add_button(top, "Playtest", _playtest_current)
 	_status_label = Label.new()
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_label.clip_text = true
@@ -398,9 +399,9 @@ func _new_level() -> void:
 	_status("New level (not saved)")
 
 
-func _save_current() -> void:
+func _save_current() -> bool:
 	if _definition == null:
-		return
+		return false
 	var level_id := _definition.id.strip_edges()
 	var path := "%s/%s.json" % [LEVELS_DIR, level_id]
 	var result := LevelJson.save_file(path, _definition)
@@ -408,12 +409,27 @@ func _save_current() -> void:
 		_load_errors = result["errors"]
 		_update_validation()
 		_status("Save failed — fix validation errors first")
-		return
+		return false
 	_current_path = path
 	_load_errors = []
 	_refresh_file_list(path)
 	_update_validation()
 	_status("Saved %s" % path)
+	return true
+
+
+func _playtest_current() -> void:
+	if not _save_current():
+		return
+	var level_id := _definition.id.strip_edges()
+	var executable := OS.get_executable_path()
+	var project_dir := ProjectSettings.globalize_path("res://")
+	var args := ["--path", project_dir, "--", "--playtest-level", level_id]
+	var pid := OS.create_process(executable, args)
+	if pid <= 0:
+		_status("Failed to launch playtest")
+	else:
+		_status("Launched playtest for %s" % level_id)
 
 
 func _populate_all() -> void:

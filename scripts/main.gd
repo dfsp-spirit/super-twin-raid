@@ -35,6 +35,8 @@ var _setup_devices := {"jeep": -1, "heli": -1}
 var _use_setup_devices := false
 var _game_over_sent := false
 var _mode := GameModes.DEFAULT_MODE
+var _campaign_id := CampaignCatalog.DEFAULT_CAMPAIGN_ID
+var _custom_campaign := false
 var _level_sequence: Array = []
 var _level_pos := 0
 var _level_id := ""
@@ -106,6 +108,8 @@ func _level_player_stats(player, start: Dictionary) -> Dictionary:
 
 func _apply_run_state() -> void:
 	_mode = str(run_state.get("mode", GameModes.DEFAULT_MODE))
+	_campaign_id = str(run_state.get("campaign_id", CampaignCatalog.DEFAULT_CAMPAIGN_ID))
+	_custom_campaign = bool(run_state.get("custom_campaign", false))
 	_level_sequence = []
 	var sequence_value = run_state.get("level_sequence", [])
 	if typeof(sequence_value) == TYPE_ARRAY:
@@ -180,6 +184,8 @@ func _apply_player_state(player, data: Dictionary) -> void:
 func get_run_state() -> Dictionary:
 	return {
 		"mode": _mode,
+		"campaign_id": _campaign_id,
+		"custom_campaign": _custom_campaign,
 		"level_sequence": _level_sequence.duplicate(),
 		"level_pos": _level_pos,
 		"level_id": _level_id,

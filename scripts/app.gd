@@ -32,6 +32,31 @@ func _ready() -> void:
 	_results.level_dismissed.connect(_on_level_dismissed)
 	_hook_game()
 	_open_menu(false)
+	_handle_playtest_args(OS.get_cmdline_user_args())
+
+
+func _handle_playtest_args(args: PackedStringArray) -> bool:
+	var level_id := ""
+	for i in args.size():
+		if args[i] == "--playtest-level" and i + 1 < args.size():
+			level_id = args[i + 1]
+		elif args[i].begins_with("--playtest-level="):
+			level_id = args[i].split("=", true, 1)[1]
+	if level_id == "":
+		return false
+	LevelCatalog.reload()
+	if not LevelCatalog.has(level_id):
+		push_error("Playtest level not found: %s" % level_id)
+		return false
+	_start_new_game({
+		"mode": "level_select",
+		"level_id": level_id,
+		"players": [
+			{"vehicle": "heli", "pad_device": -1},
+			{"vehicle": "jeep", "pad_device": -1},
+		],
+	})
+	return true
 
 
 func _hook_game() -> void:
@@ -125,6 +150,10 @@ func _is_level_select(state: Dictionary) -> bool:
 	return str(state.get("mode", GameModes.DEFAULT_MODE)) == "level_select"
 
 
+func _is_custom_campaign(state: Dictionary) -> bool:
+	return bool(state.get("custom_campaign", false))
+
+
 func _on_game_over() -> void:
 	var state: Dictionary = _game.get_run_state()
 	if not _is_level_select(state):
@@ -154,12 +183,15 @@ func _show_level_complete(state: Dictionary) -> void:
 		if next_level != null:
 			next_name = next_level.display_name
 	var stats: Dictionary = _game.get_level_stats()
+	var level_number := LevelCatalog.level_number(level_id)
+	if not _is_level_select(state):
+		level_number = pos + 1
 	_pending_level_state = state
 	_state = State.RESULTS
 	Sfx.play("victory")
 	get_tree().paused = true
 	_results.show_level_complete({
-		"level_number": LevelCatalog.level_number(level_id),
+		"level_number": level_number,
 		"level_name": level.display_name if level != null else level_id,
 		"next_level_name": next_name,
 		"jeep": stats["jeep"],
@@ -210,7 +242,7 @@ func _show_results(state: Dictionary, victory: bool) -> void:
 
 
 func _record_highscores(state: Dictionary) -> void:
-	if not Settings.scoring_enabled():
+	if not Settings.scoring_enabled() or _is_custom_campaign(state):
 		return
 	for vehicle in _active_vehicles(state):
 		Highscores.add_score(int(state[vehicle]["score"]), vehicle)
@@ -242,6 +274,8 @@ func _on_results_menu_requested() -> void:
 func _new_run(setup: Dictionary = {}, level_pos := 0) -> Dictionary:
 	var mode := str(setup.get("mode", GameModes.DEFAULT_MODE))
 	var sequence: Array = []
+	var campaign_id := str(setup.get("campaign_id", CampaignCatalog.DEFAULT_CAMPAIGN_ID))
+	var custom_campaign := false
 	if mode == "level_select":
 		var level_id := str(setup.get("level_id", ""))
 		if LevelCatalog.has(level_id):
@@ -249,9 +283,17 @@ func _new_run(setup: Dictionary = {}, level_pos := 0) -> Dictionary:
 		else:
 			mode = GameModes.DEFAULT_MODE
 	if sequence.is_empty():
-		sequence = CampaignCatalog.level_sequence()
+		if campaign_id != CampaignCatalog.DEFAULT_CAMPAIGN_ID and CustomCampaignCatalog.has_campaign(campaign_id):
+			CustomCampaignCatalog.register_levels(campaign_id)
+			sequence = CustomCampaignCatalog.level_sequence(campaign_id)
+			custom_campaign = true
+		else:
+			campaign_id = CampaignCatalog.DEFAULT_CAMPAIGN_ID
+			sequence = CampaignCatalog.level_sequence()
 	return {
 		"mode": mode,
+		"campaign_id": campaign_id,
+		"custom_campaign": custom_campaign,
 		"level_sequence": sequence,
 		"level_pos": clampi(level_pos, 0, sequence.size() - 1),
 		"continues_left": Config.CONTINUES,

@@ -39,6 +39,20 @@ static func reload() -> void:
 	_loaded = false
 
 
+static func register_level(definition: LevelDefinition) -> bool:
+	_ensure_loaded()
+	if definition == null or definition.id.strip_edges() == "":
+		return false
+	if _levels.has(definition.id):
+		if LEVEL_IDS.has(definition.id):
+			return false
+		_levels[definition.id] = definition
+		return true
+	_levels[definition.id] = definition
+	_level_order.append(definition.id)
+	return true
+
+
 static func _ensure_loaded() -> void:
 	if _loaded:
 		return

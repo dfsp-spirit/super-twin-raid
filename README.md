@@ -31,4 +31,6 @@ godot --path .      # run the prototype
 
 ## Level editor
 
-Open the project with `godot -e --path .`; the enabled `STR Level Editor` plugin adds a **Level Editor** tab in the bottom panel. It edits the JSON level files in `levels/`. Level and campaign JSON files must be included in export presets (`*.json` include filter).
+Open the project with `godot -e --path .`; the enabled `STR Level Editor` plugin adds **Level Editor** and **Campaign Editor** tabs in the bottom panel. It edits JSON level files in `levels/` and campaign files in `campaigns/`, and has a Playtest button for launching a level. Level and campaign JSON files must be included in export presets (`*.json` include filter); exclude `addons/level_editor/` from game exports.
+
+Player-created campaigns can be placed as zip files in `user://custom_campaigns/` (or `res://custom_campaigns/`). See `DESCRIPTION.md` for the zip layout.
