@@ -39,6 +39,11 @@ Finishing level 1 or 2 shows a level-complete screen: `LEVEL N COMPLETE`, the co
 
 When the run ends, a `YOU ARE DEAD` screen appears showing the active vehicle(s)' total scores, kills per enemy type, lives lost, bonus lives collected and continues used; any key returns to the main menu. Beating the final level shows `YOU BEAT THE GAME` with the same run totals; any key returns to the main menu. Both screens save positive scores to per-vehicle highscores (no names, just score and date/time, top 10 each, stored in `user://highscores.json`), shown side by side from the main menu's `Highscores` option.
 
+## Level editor (Godot plugin)
+
+The project includes an editor-only plugin under `addons/level_editor/`, enabled in `project.godot`. With the project open in Godot 4.8, it adds a bottom-panel tab called `Level Editor`. It provides a graphical timeline with background-segment strips and draggable/selectable event markers, an event list, per-event properties, level metadata editing, background segment and ambient layer editing, validation, and saving to `res://levels/<id>.json`. Built-in levels are loaded from `res://levels/*.json`, and the Classic campaign is loaded from `res://campaigns/classic.json`. The plugin is not part of the game menu or runtime; when exporting a game build, add `*.json` to the export include filter so level and campaign data are included.
+
+
 ## Placeholder audio
 
 All current SFX are procedurally generated placeholders (no third-party assets): `assets/audio/sfx/*.wav`, produced by `dev_tools/audio/generate_sfx.py` using numpy/scipy. Re-run `python3 dev_tools/audio/generate_sfx.py` after tweaking recipes; Godot needs a reimport afterwards. The `Sfx` autoload (`scripts/audio.gd`) plays them through a pooled set of `AudioStreamPlayer`s on a dedicated `SFX` bus (routed to `Master`), with per-sound base volumes and slight pitch randomization. Hooked up for player fire, enemy missile launches, explosions, player-out sting, shield/power-up/extra-life pickups, shield break/contact ticks, and menu navigation plus game over/victory/continue.

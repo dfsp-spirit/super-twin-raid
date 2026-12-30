@@ -143,6 +143,49 @@ const ENTITIES := {
 }
 
 
+const DISPLAY_NAMES := {
+	"enemy_heli": "Crash Heli",
+	"turret": "Ground Turret",
+	"missile_turret": "Missile Turret",
+	"power_shot": "Power Shot",
+	"shield": "Shield",
+	"extra_life": "Extra Life",
+	"boss_large_heli": "Large Heli Boss",
+	"boss_large_tank": "Large Tank Boss",
+	"strafer": "Strafer",
+	"ground_mine": "Ground Mine",
+	"ground_mine_indestructible": "Indestructible Ground Mine",
+	"air_mine": "Air Mine",
+	"air_mine_indestructible": "Indestructible Air Mine",
+	"crash_tank": "Crash Tank",
+	"missile_silo": "Missile Silo",
+	"charged_battery": "Charged Battery",
+	"flak_turret": "Flak Turret",
+	"attack_heli_unguided": "Attack Heli (Unguided)",
+	"attack_heli_guided": "Attack Heli (Guided)",
+	"tank_unguided": "Attack Tank (Unguided)",
+	"tank_guided": "Attack Tank (Guided)",
+	"spinner": "Spinner",
+	"attack_jet": "Attack Jet",
+	"snake_heli": "Snake Heli",
+}
+
+const PROP_SCHEMAS := {
+	"enemy_heli": [
+		{"key": "speed", "label": "Speed", "type": "float", "default": -280.0, "min": -600.0, "max": -50.0, "step": 5.0},
+	],
+	"power_shot": [
+		{"key": "for_heli", "label": "For Heli", "type": "bool", "default": false},
+	],
+	"shield": [
+		{"key": "for_heli", "label": "For Heli", "type": "bool", "default": false},
+	],
+	"extra_life": [
+		{"key": "for_heli", "label": "For Heli", "type": "bool", "default": false},
+	],
+}
+
+
 static func has(entity_id: String) -> bool:
 	return ENTITIES.has(entity_id)
 
@@ -153,3 +196,19 @@ static func info(entity_id: String) -> Dictionary:
 
 static func scene(entity_id: String) -> PackedScene:
 	return ENTITIES.get(entity_id, {}).get("scene")
+
+
+static func entity_ids() -> Array:
+	return ENTITIES.keys()
+
+
+static func display_name(entity_id: String) -> String:
+	return str(DISPLAY_NAMES.get(entity_id, entity_id))
+
+
+static func is_boss(entity_id: String) -> bool:
+	return bool(info(entity_id).get("boss", false))
+
+
+static func prop_schema(entity_id: String) -> Array:
+	return PROP_SCHEMAS.get(entity_id, [])

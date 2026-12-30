@@ -28,3 +28,7 @@ godot -e --path .   # open the project in the editor
 godot --path .      # run the prototype
 ```
 
+
+## Level editor
+
+Open the project with `godot -e --path .`; the enabled `STR Level Editor` plugin adds a **Level Editor** tab in the bottom panel. It edits the JSON level files in `levels/`. Level and campaign JSON files must be included in export presets (`*.json` include filter).

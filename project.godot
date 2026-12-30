@@ -150,3 +150,7 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
 environment/defaults/default_clear_color=Color(0.31, 0.49, 0.71, 1)
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/level_editor/plugin.cfg")

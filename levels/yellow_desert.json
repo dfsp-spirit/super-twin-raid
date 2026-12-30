@@ -1,0 +1,130 @@
+{
+  "ambient_layers": [
+    {
+      "alpha": 0.45,
+      "scale": 0.7,
+      "scroll_scale": 0.12,
+      "visual": "clouds",
+      "y": -120.0
+    },
+    {
+      "alpha": 0.75,
+      "scale": 1.0,
+      "scroll_scale": 0.28,
+      "visual": "clouds",
+      "y": -80.0
+    }
+  ],
+  "background_segments": [
+    {
+      "id": "yellow_desert",
+      "repeats": 16
+    }
+  ],
+  "display_name": "Yellow Desert",
+  "end_condition": "boss_defeated",
+  "events": [
+    {
+      "entity": "missile_silo",
+      "time": 16.0
+    },
+    {
+      "entity": "missile_silo",
+      "time": 46.0
+    },
+    {
+      "entity": "power_shot",
+      "props": {
+        "for_heli": false
+      },
+      "time": 10.0,
+      "y": 100.0
+    },
+    {
+      "entity": "shield",
+      "props": {
+        "for_heli": true
+      },
+      "time": 13.0,
+      "y": -40.0
+    },
+    {
+      "entity": "extra_life",
+      "props": {
+        "for_heli": false
+      },
+      "time": 24.0,
+      "y": 100.0
+    },
+    {
+      "entity": "power_shot",
+      "props": {
+        "for_heli": true
+      },
+      "time": 27.0,
+      "y": -40.0
+    },
+    {
+      "entity": "shield",
+      "props": {
+        "for_heli": false
+      },
+      "time": 38.0,
+      "y": 100.0
+    },
+    {
+      "entity": "extra_life",
+      "props": {
+        "for_heli": true
+      },
+      "time": 44.0,
+      "y": -40.0
+    },
+    {
+      "entity": "power_shot",
+      "props": {
+        "for_heli": false
+      },
+      "time": 55.0,
+      "y": 100.0
+    },
+    {
+      "entity": "shield",
+      "props": {
+        "for_heli": true
+      },
+      "time": 58.0,
+      "y": -40.0
+    },
+    {
+      "entity": "power_shot",
+      "props": {
+        "for_heli": true
+      },
+      "time": 66.0,
+      "y": -40.0
+    },
+    {
+      "entity": "shield",
+      "props": {
+        "for_heli": false
+      },
+      "time": 68.0,
+      "y": 100.0
+    },
+    {
+      "entity": "boss_large_tank",
+      "time": 82.0
+    }
+  ],
+  "format_version": 1,
+  "id": "yellow_desert",
+  "length": 82.0,
+  "random_waves": {
+    "end_margin": 3.0,
+    "harder": false,
+    "interval_max": 6.0,
+    "interval_min": 3.5,
+    "start_time": 3.0
+  }
+}

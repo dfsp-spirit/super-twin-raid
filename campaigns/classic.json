@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "id": "classic",
+  "display_name": "Classic",
+  "levels": [
+    "green_hills",
+    "yellow_desert",
+    "seascape"
+  ]
+}

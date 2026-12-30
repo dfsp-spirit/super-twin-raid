@@ -1,0 +1,134 @@
+{
+  "ambient_layers": [
+    {
+      "alpha": 0.45,
+      "scale": 0.7,
+      "scroll_scale": 0.12,
+      "visual": "clouds",
+      "y": -120.0
+    },
+    {
+      "alpha": 0.75,
+      "scale": 1.0,
+      "scroll_scale": 0.28,
+      "visual": "clouds",
+      "y": -80.0
+    }
+  ],
+  "background_segments": [
+    {
+      "id": "seascape",
+      "repeats": 17
+    }
+  ],
+  "display_name": "Seascape",
+  "end_condition": "boss_defeated",
+  "events": [
+    {
+      "entity": "missile_silo",
+      "time": 16.0
+    },
+    {
+      "entity": "missile_silo",
+      "time": 46.0
+    },
+    {
+      "entity": "power_shot",
+      "props": {
+        "for_heli": false
+      },
+      "time": 10.0,
+      "y": 100.0
+    },
+    {
+      "entity": "shield",
+      "props": {
+        "for_heli": true
+      },
+      "time": 13.0,
+      "y": -40.0
+    },
+    {
+      "entity": "extra_life",
+      "props": {
+        "for_heli": false
+      },
+      "time": 24.0,
+      "y": 100.0
+    },
+    {
+      "entity": "power_shot",
+      "props": {
+        "for_heli": true
+      },
+      "time": 27.0,
+      "y": -40.0
+    },
+    {
+      "entity": "shield",
+      "props": {
+        "for_heli": false
+      },
+      "time": 38.0,
+      "y": 100.0
+    },
+    {
+      "entity": "extra_life",
+      "props": {
+        "for_heli": true
+      },
+      "time": 44.0,
+      "y": -40.0
+    },
+    {
+      "entity": "power_shot",
+      "props": {
+        "for_heli": false
+      },
+      "time": 55.0,
+      "y": 100.0
+    },
+    {
+      "entity": "shield",
+      "props": {
+        "for_heli": true
+      },
+      "time": 58.0,
+      "y": -40.0
+    },
+    {
+      "entity": "power_shot",
+      "props": {
+        "for_heli": true
+      },
+      "time": 66.0,
+      "y": -40.0
+    },
+    {
+      "entity": "shield",
+      "props": {
+        "for_heli": false
+      },
+      "time": 68.0,
+      "y": 100.0
+    },
+    {
+      "entity": "boss_large_heli",
+      "time": 90.0
+    },
+    {
+      "entity": "snake_heli",
+      "time": 40.0
+    }
+  ],
+  "format_version": 1,
+  "id": "seascape",
+  "length": 90.0,
+  "random_waves": {
+    "end_margin": 3.0,
+    "harder": true,
+    "interval_max": 5.0,
+    "interval_min": 3.0,
+    "start_time": 3.0
+  }
+}
