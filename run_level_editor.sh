@@ -13,4 +13,6 @@ else
     exit 1
 fi
 
+# The environment variable STR_LEVEL_EDITOR is used in the project to determine
+#   whether to show the Level Editor panel by default.
 STR_LEVEL_EDITOR=1 godot -e --path .
