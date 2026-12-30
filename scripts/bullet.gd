@@ -23,5 +23,5 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	_spent = true
 	if area.has_method("take_hit"):
-		area.take_hit(1, source)
+		area.take_hit(Settings.scale_player_damage(1.0), source)
 	queue_free()

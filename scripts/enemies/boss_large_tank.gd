@@ -131,7 +131,7 @@ func _player_in_group(group_name: String) -> Node2D:
 	return null
 
 
-func take_hit(damage: int, source: Node = null) -> void:
+func take_hit(damage: float, source: Node = null) -> void:
 	if _spent:
 		return
 	if _phase == Phase.FLEEING:

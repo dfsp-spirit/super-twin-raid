@@ -49,7 +49,7 @@ var _respawn_left := 0.0
 
 func _ready() -> void:
 	_base_collision_layer = collision_layer
-	lives = Config.START_LIVES
+	lives = Settings.get_start_lives()
 	add_to_group("player_heli")
 	add_to_group("players")
 
@@ -164,14 +164,14 @@ func _clear_enemies_around() -> void:
 		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
 			continue
 		if enemy.global_position.distance_squared_to(global_position) <= radius_sq and enemy.has_method("take_hit"):
-			enemy.take_hit(Config.RESPAWN_BLAST_DAMAGE, self)
+			enemy.take_hit(Settings.scale_player_damage(Config.RESPAWN_BLAST_DAMAGE), self)
 
 
 func _damage_touching_enemies() -> void:
 	var hit_any := false
 	for enemy in _shield_aura.get_overlapping_areas():
 		if enemy.has_method("take_hit"):
-			enemy.take_hit(Config.SHIELD_CONTACT_DAMAGE, self)
+			enemy.take_hit(Settings.scale_player_damage(Config.SHIELD_CONTACT_DAMAGE), self)
 			hit_any = true
 	if hit_any:
 		Sfx.play("shield_contact_tick")
@@ -206,6 +206,8 @@ func is_out() -> bool:
 
 
 func add_score(points: int) -> void:
+	if not Settings.scoring_enabled():
+		return
 	score += points
 
 
@@ -236,7 +238,7 @@ func set_out() -> void:
 ## Spend a continue: revives in place with full lives and a reset score.
 func apply_continue() -> void:
 	_out = false
-	lives = Config.START_LIVES
+	lives = Settings.get_start_lives()
 	score = 0
 	_respawn_left = 0.0
 	_respawn()

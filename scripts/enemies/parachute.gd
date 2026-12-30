@@ -6,7 +6,7 @@ extends Area2D
 var _cut := false
 
 
-func take_hit(_damage: int = 1, _source: Node = null) -> void:
+func take_hit(_damage: float = 1.0, _source: Node = null) -> void:
 	if _cut:
 		return
 	_cut = true

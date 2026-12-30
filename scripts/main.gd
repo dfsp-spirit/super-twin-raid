@@ -168,7 +168,7 @@ func _player_for(vehicle: String) -> Node:
 
 
 func _apply_player_state(player, data: Dictionary) -> void:
-	player.lives = int(data.get("lives", Config.START_LIVES))
+	player.lives = int(data.get("lives", Settings.get_start_lives()))
 	player.score = int(data.get("score", 0))
 	player.lives_lost = int(data.get("lives_lost", 0))
 	player.bonus_lives_collected = int(data.get("bonus_lives_collected", 0))

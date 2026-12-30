@@ -14,7 +14,7 @@ func _ready() -> void:
 		collision_layer = 256
 
 
-func take_hit(damage: int, source: Node = null) -> void:
+func take_hit(damage: float, source: Node = null) -> void:
 	if indestructible:
 		return
 	super.take_hit(damage, source)

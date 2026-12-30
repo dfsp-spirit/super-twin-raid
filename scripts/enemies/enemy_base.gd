@@ -13,7 +13,7 @@ const OFFSCREEN_X := -360.0
 ## Stat tracking key shown on the results screen.
 @export var kind := "enemy"
 
-var _hp := 0
+var _hp := 0.0
 var _spent := false
 var _flash := 0.0
 
@@ -40,11 +40,11 @@ func _physics_process(delta: float) -> void:
 			body.hit()
 
 
-func get_hp() -> int:
+func get_hp() -> float:
 	return _hp
 
 
-func take_hit(damage: int, source: Node = null) -> void:
+func take_hit(damage: float, source: Node = null) -> void:
 	if _spent:
 		return
 	_hp -= damage

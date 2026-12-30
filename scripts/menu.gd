@@ -13,6 +13,7 @@ const PAGE_INPUT_BLOCK := 0.1
 const COLOR_ACTIVE := Color(1.0, 0.85, 0.3)
 const COLOR_INACTIVE := Color(0.68, 0.72, 0.78)
 const COLOR_INFO := Color(0.55, 0.6, 0.66)
+const COLOR_DISABLED := Color(0.42, 0.45, 0.5, 0.8)
 const VEHICLE_COLORS := {
 	"heli": Color(0.78, 0.88, 0.96),
 	"jeep": Color(0.78, 0.9, 0.72),
@@ -25,6 +26,7 @@ const PAGE_TITLES := {
 	"levels": "LEVEL SELECT",
 	"settings": "Settings",
 	"controls": "Controls",
+	"accessibility": "Accessibility",
 	"game_options": "Game Options",
 	"audio": "Audio",
 	"highscores": "HIGHSCORES",
@@ -34,6 +36,7 @@ const PAGE_TITLES := {
 @onready var _highscores_box: HBoxContainer = $Layout/Highscores
 @onready var _items_box: VBoxContainer = $Layout/Items
 @onready var _notice: Label = $Layout/Notice
+@onready var _accessibility_note: Label = $Layout/AccessibilityNote
 @onready var _legend: Label = $Layout/Legend
 @onready var _hint: Label = $Layout/Hint
 
@@ -181,6 +184,8 @@ func _adjust_current(direction: int) -> void:
 	var item: Dictionary = items[_index]
 	if item["type"] != "value" and item["type"] != "roster_value":
 		return
+	if bool(item.get("disabled", false)):
+		return
 	Sfx.play("menu_move")
 	if _page() == "players":
 		_adjust_players_value(item["id"], direction)
@@ -258,6 +263,8 @@ func _activate_row(row_index: int, page: String) -> void:
 
 
 func _activate(item: Dictionary) -> void:
+	if bool(item.get("disabled", false)):
+		return
 	match item["type"]:
 		"action":
 			if item["id"] == "start_game":
@@ -344,10 +351,13 @@ func _items_for(page: String) -> Array:
 		"settings":
 			return [
 				{"type": "submenu", "id": "controls", "label": "Controls"},
+				{"type": "submenu", "id": "accessibility", "label": "Accessibility"},
 				{"type": "submenu", "id": "game_options", "label": "Game Options"},
 				{"type": "submenu", "id": "audio", "label": "Audio"},
 				{"type": "back", "label": "Back"},
 			]
+		"accessibility":
+			return _accessibility_items()
 		"controls":
 			return [
 				{"type": "info", "label": "JEEP KEYBOARD: A/D DRIVE · W OR SPACE JUMP · SHIFT/CTRL (R/F) AIM"},
@@ -379,6 +389,36 @@ func _items_for(page: String) -> Array:
 				{"type": "back", "label": "Back"},
 			]
 	return []
+
+
+func _accessibility_items() -> Array:
+	var locked := Settings.accessibility_locked
+	var enabled := Settings.accessibility_mode
+	var items := []
+	items.append({
+		"type": "value",
+		"id": "accessibility_mode",
+		"label": "Use Accessibility Mode: %s" % Settings.accessibility_mode_label(),
+		"disabled": locked,
+	})
+	items.append({"type": "info", "label": "ENABLING ACCESSIBILITY MODE DISABLES ALL SCORES AND HIGHSCORES."})
+	items.append({
+		"type": "value",
+		"id": "player_damage_modifier",
+		"label": "Player Damage Modifier: %s" % Settings.player_damage_modifier_label(),
+		"disabled": locked or not enabled,
+	})
+	items.append({
+		"type": "value",
+		"id": "player_start_lives",
+		"label": "Player Start Lives: %s" % Settings.player_start_lives_label(),
+		"disabled": locked or not enabled,
+	})
+	items.append({"type": "info", "label": "Disabling Accessibility Mode resets these values to x1.0 and 3 lives."})
+	if locked:
+		items.append({"type": "info", "label": "LOCKED: accessibility settings cannot be changed during a run."})
+	items.append({"type": "back", "label": "Back"})
+	return items
 
 
 func get_game_setup() -> Dictionary:
@@ -792,6 +832,11 @@ func _refresh() -> void:
 
 	_notice.visible = is_players and _roster_notice != ""
 	_notice.text = _roster_notice if _notice.visible else ""
+	_accessibility_note.text = Settings.accessibility_status_text()
+	_accessibility_note.visible = _accessibility_note.text != ""
+	_accessibility_note.add_theme_color_override(
+		"font_color", Color(1.0, 0.55, 0.35, 1.0) if Settings.accessibility_mode else COLOR_INFO
+	)
 	_legend.visible = is_players
 	_legend.text = _legend_text() if is_players else ""
 	_hint.text = PLAYERS_HINT if is_players else _default_hint
@@ -846,10 +891,11 @@ func _make_row(item: Dictionary, active: bool) -> PanelContainer:
 		return _make_roster_row(item, active, page, row_index)
 	if page == "players" and (item["type"] == "action" or item["type"] == "back"):
 		return _make_compact_row(item, active, page, row_index)
+	var disabled := bool(item.get("disabled", false))
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(240, 0)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	panel.add_theme_stylebox_override("panel", _active_style if active else _inactive_style)
+	panel.add_theme_stylebox_override("panel", _active_style if active and not disabled else _inactive_style)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.mouse_entered.connect(_on_row_hover.bind(row_index, page))
 	panel.gui_input.connect(_on_row_gui_input.bind(row_index, page))
@@ -866,11 +912,17 @@ func _make_row(item: Dictionary, active: bool) -> PanelContainer:
 	elif item["type"] == "value":
 		label.text = ("> " if active else "   ") + "< " + text + " >"
 		label.add_theme_font_size_override("font_size", 20)
-		label.add_theme_color_override("font_color", COLOR_ACTIVE if active else COLOR_INACTIVE)
+		if disabled:
+			label.add_theme_color_override("font_color", COLOR_DISABLED)
+		else:
+			label.add_theme_color_override("font_color", COLOR_ACTIVE if active else COLOR_INACTIVE)
 	else:
 		label.text = ("> " if active else "   ") + text
 		label.add_theme_font_size_override("font_size", 20)
-		label.add_theme_color_override("font_color", COLOR_ACTIVE if active else COLOR_INACTIVE)
+		if disabled:
+			label.add_theme_color_override("font_color", COLOR_DISABLED)
+		else:
+			label.add_theme_color_override("font_color", COLOR_ACTIVE if active else COLOR_INACTIVE)
 	panel.add_child(label)
 	return panel
 

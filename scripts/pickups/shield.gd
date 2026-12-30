@@ -12,7 +12,7 @@ const COLOR_EMPTY := Color(0.95, 0.15, 0.12, 1.0)
 
 @onready var _visual: Polygon2D = $Visual
 
-var _hp := 0
+var _hp := 0.0
 var _spent := false
 var _last_shooter: Node = null
 
@@ -31,7 +31,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-func take_hit(damage: int, source: Node = null) -> void:
+func take_hit(damage: float, source: Node = null) -> void:
 	if _spent:
 		return
 	if source != null and is_instance_valid(source):
@@ -69,7 +69,7 @@ func _detonate() -> void:
 			continue
 		var screen_pos: Vector2 = enemy.get_global_transform_with_canvas().origin
 		if screen_rect.has_point(screen_pos) and enemy.has_method("take_hit"):
-			enemy.take_hit(DAMAGE, _last_shooter)
+			enemy.take_hit(Settings.scale_player_damage(float(DAMAGE)), _last_shooter)
 	queue_free()
 
 

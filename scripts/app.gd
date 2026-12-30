@@ -24,6 +24,7 @@ var _quitting := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit = false
+	Settings.set_accessibility_locked(false)
 	_menu.action_selected.connect(_on_menu_action)
 	_menu.value_adjusted.connect(_on_menu_value_adjusted)
 	_menu.closed.connect(_on_menu_closed)
@@ -97,6 +98,7 @@ func _quit() -> void:
 
 
 func _start_new_game(setup: Dictionary) -> void:
+	Settings.set_accessibility_locked(true)
 	_results.hide_results()
 	_replace_game(_new_run(setup))
 	_resume()
@@ -110,6 +112,12 @@ func _on_menu_value_adjusted(item_id: String, direction: int) -> void:
 			Settings.adjust_player_fire_volume(direction)
 		"fps_cap":
 			Settings.adjust_fps_cap(direction)
+		"accessibility_mode":
+			Settings.adjust_accessibility_mode(direction)
+		"player_damage_modifier":
+			Settings.adjust_player_damage_modifier(direction)
+		"player_start_lives":
+			Settings.adjust_player_start_lives(direction)
 	_menu.refresh()
 
 
@@ -202,6 +210,8 @@ func _show_results(state: Dictionary, victory: bool) -> void:
 
 
 func _record_highscores(state: Dictionary) -> void:
+	if not Settings.scoring_enabled():
+		return
 	for vehicle in _active_vehicles(state):
 		Highscores.add_score(int(state[vehicle]["score"]), vehicle)
 
@@ -254,7 +264,7 @@ func _new_run(setup: Dictionary = {}, level_pos := 0) -> Dictionary:
 
 func _new_player_run() -> Dictionary:
 	return {
-		"lives": Config.START_LIVES,
+		"lives": Settings.get_start_lives(),
 		"score": 0,
 		"lives_lost": 0,
 		"bonus_lives_collected": 0,
@@ -264,6 +274,7 @@ func _new_player_run() -> Dictionary:
 
 ## Discard the current run and go back to the boot menu with a fresh world.
 func _end_run(page := "top") -> void:
+	Settings.set_accessibility_locked(false)
 	_replace_game(_new_run())
 	_open_menu(false, page)
 
